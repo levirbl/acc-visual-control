@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ACC Visual Control</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #0e141f;
+      --card-hover: #1a2333;
+      --border: #232f42;
+      --text: #eef3fb;
+      --muted: #8b9bb4;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --accent: #3b82f6;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: max(18px, env(safe-area-inset-top)) 14px max(38px, env(safe-area-inset-bottom));
+      line-height: 1.4;
+    }
+
+    .container { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 4px;
+    }
+    .header-left { min-width: 0; }
+    .header h1 { font-size: 1.15rem; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+    .header .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .lang-select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-select option { background: #131a26; color: #eef3fb; }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.97); background: var(--card-hover); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      position: sticky;
+      top: max(8px, env(safe-area-inset-top));
+      z-index: 20;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .card-title {
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .battery-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pct { font-size: 2.55rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+    .pct span { font-size: 1.05rem; font-weight: 600; color: var(--muted); margin-left: 2px; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--card-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .badge.green { background: var(--green-bg); border-color: rgba(34,197,94,0.35); color: #86efac; }
+    .badge.cyan { background: var(--cyan-bg); border-color: rgba(56,189,248,0.35); color: #7dd3fc; }
+    .badge.amber { background: var(--amber-bg); border-color: rgba(245,158,11,0.35); color: #fcd34d; }
+    .badge.rose { background: var(--rose-bg); border-color: rgba(244,63,94,0.35); color: #fda4af; }
+
+    .bar-wrap {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: #1d2636;
+      overflow: visible;
+      margin-bottom: 14px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .bar-limit {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2.5px;
+      background: var(--amber);
+      border-radius: 2px;
+      left: 80%;
+      box-shadow: 0 0 8px rgba(245,158,11,0.8);
+    }
+    .bar-shutdown {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2.5px;
+      background: var(--rose);
+      border-radius: 2px;
+      left: 5%;
+      box-shadow: 0 0 8px rgba(244,63,94,0.85);
+    }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .metric {
+      background: var(--card-2);
+      border: 1px solid #1c2636;
+      border-radius: 12px;
+      padding: 8px 5px;
+      text-align: center;
+    }
+    .metric .lbl { font-size: 0.66rem; color: var(--muted); display: block; margin-bottom: 3px; }
+    .metric .val { font-size: 0.88rem; font-weight: 700; }
+
+    .profile-grid { display: flex; flex-direction: column; gap: 9px; }
+
+    .profile-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+    }
+    .profile-btn:active { transform: scale(0.985); }
+    .profile-btn.active { border-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+    .profile-btn .p-name { font-size: 0.94rem; font-weight: 700; display: block; }
+    .profile-btn .p-desc { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
+    .profile-btn .p-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--card-hover);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .profile-btn.active .p-tag { background: var(--green-bg); color: #86efac; }
+
+    .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .small-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .small-btn:active { transform: scale(0.97); background: var(--card-hover); }
+    .small-btn.danger { border-color: rgba(244,63,94,0.35); color: #fda4af; }
+    .small-btn.ok { border-color: rgba(34,197,94,0.35); color: #86efac; }
+
+    .once-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 8px; }
+
+    .slider-group { margin-bottom: 14px; }
+    .slider-group:last-child { margin-bottom: 0; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .slider-head strong { color: var(--cyan); flex-shrink: 0; }
+    .slider-head strong.rose { color: #fda4af; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+    input[type="range"].rose { accent-color: var(--rose); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.selected { background: var(--cyan-bg); border-color: var(--cyan); color: #bae6fd; }
+    .chip.selected.rose { background: var(--rose-bg); border-color: var(--rose); color: #fecdd3; }
+
+    .hint { font-size: 0.73rem; color: var(--muted); margin-top: 7px; line-height: 1.35; }
+    .warn-box {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--rose-bg);
+      border: 1px solid rgba(244,63,94,0.4);
+      color: #fecdd3;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .warn-box.show { display: block; }
+
+    .temp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .temp-box {
+      background: var(--card-2);
+      border: 1px solid #1c2636;
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .temp-box .t-lbl { font-size: 0.7rem; color: var(--muted); display: block; margin-bottom: 6px; }
+    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-btn:active { background: var(--card-hover); }
+    .step-val { font-size: 0.9rem; font-weight: 700; }
+
+    .toggle-list { display: flex; flex-direction: column; gap: 10px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid #1c2636;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .toggle-row .t-title { font-size: 0.84rem; font-weight: 600; display: block; }
+    .toggle-row .t-sub { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    .switch { position: relative; display: inline-block; width: 44px; height: 25px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-sw {
+      position: absolute;
+      inset: 0;
+      background: #273449;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slider-sw::before {
+      content: "";
+      position: absolute;
+      height: 19px;
+      width: 19px;
+      left: 3px;
+      bottom: 3px;
+      background: #e2e8f0;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .slider-sw { background: var(--accent); }
+    .switch input:checked + .slider-sw.rose { background: var(--rose); }
+    .switch input:checked + .slider-sw::before { transform: translateX(19px); }
+
+    .apply-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border: none;
+      color: #fff;
+      border-radius: 13px;
+      padding: 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .apply-btn:active { transform: scale(0.985); opacity: 0.92; }
+    .apply-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .kv-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; }
+    .kv-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      background: var(--card-2);
+      border-radius: 8px;
+    }
+    .kv-item span:first-child { color: var(--muted); }
+    .kv-item span:last-child { font-weight: 600; text-align: right; word-break: break-all; }
+
+    details summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--cyan);
+      padding: 6px 0;
+      list-style: none;
+    }
+    pre.raw-cfg {
+      margin: 8px 0 0;
+      padding: 10px;
+      background: #080c13;
+      border: 1px solid #1c2636;
+      border-radius: 10px;
+      font-size: 0.71rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 260px;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.2</span></h1>
+        <div class="sub" id="daemonLine">...</div>
+      </div>
+      <div class="header-actions">
+        <select class="lang-select" id="langSelect" aria-label="Language" onchange="setLanguage(this.value)">
+          <option value="pt">🇧🇷 PT</option>
+          <option value="en">🇺🇸 EN</option>
+          <option value="es">🇪🇸 ES</option>
+          <option value="ru">🇷🇺 RU</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="id">🇮🇩 ID</option>
+        </select>
+        <button class="icon-btn" onclick="loadStatus()">↻</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="home" data-i18n="tabHome" onclick="switchTab('home')">Início</button>
+      <button class="tab-btn" data-tab="tuning" data-i18n="tabTuning" onclick="switchTab('tuning')">Ajustes</button>
+      <button class="tab-btn" data-tab="advanced" data-i18n="tabAdvanced" onclick="switchTab('advanced')">Avançado</button>
+    </div>
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <div class="tab-panel active" id="tab-home">
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="liveBattery">Bateria em Tempo Real</span>
+          <span class="badge cyan" id="activeProfileBadge">...</span>
+        </div>
+
+        <div class="battery-top">
+          <div class="pct" id="batLevel">--<span>%</span></div>
+          <div class="badges">
+            <span class="badge" id="batStatus">...</span>
+            <span class="badge amber" id="batLimitBadge">Lim: --/--%</span>
+            <span class="badge rose" id="batShutdownBadge">Off: --%</span>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-fill" id="barFill"></div>
+          <div class="bar-shutdown" id="barShutdown"></div>
+          <div class="bar-limit" id="barLimit"></div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><span class="lbl" data-i18n="mTemp">Temp</span><span class="val" id="mTemp">--</span></div>
+          <div class="metric"><span class="lbl" data-i18n="mCur">Corrente</span><span class="val" id="mCur">--</span></div>
+          <div class="metric"><span class="lbl" data-i18n="mVol">Tensão</span><span class="val" id="mVol">--</span></div>
+          <div class="metric"><span class="lbl" data-i18n="mPwr">Potência</span><span class="val" id="mPwr">--</span></div>
+        </div>
+
+        <button class="small-btn" style="width:100%;margin-top:10px;color:var(--cyan);" data-i18n="openStatusViewer" onclick="openStatusViewer()">📊 Ver status completo (acc -i) ▸</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span data-i18n="oneTapProfiles">Perfis em 1 Toque</span></div>
+        <div class="profile-grid">
+          <button class="profile-btn" id="btnDaily" onclick="applyPreset('daily')">
+            <div>
+              <span class="p-name" data-i18n="profDailyName">Dia a dia (80%)</span>
+              <span class="p-desc" data-i18n="profDailyDesc">80%/70% · Turbo até 70% · Cooldown 1500mA · 38/42/39°C</span>
+            </div>
+            <span class="p-tag" id="tagDaily">Aplicar</span>
+          </button>
+
+          <button class="profile-btn" id="btnSlow" onclick="applyPreset('slow')">
+            <div>
+              <span class="p-name" data-i18n="profSlowName">Carga Lenta / Noturna</span>
+              <span class="p-desc" data-i18n="profSlowDesc">80%/70% · Limite 1500mA o tempo todo · 38/42/39°C</span>
+            </div>
+            <span class="p-tag" id="tagSlow">Aplicar</span>
+          </button>
+
+          <button class="profile-btn" id="btnTrip" onclick="applyPreset('trip')">
+            <div>
+              <span class="p-name" data-i18n="profTripName">Viagem (100% uma vez)</span>
+              <span class="p-desc" data-i18n="profTripDesc">Carrega até 100% só desta vez · volta ao padrão ao desplugar</span>
+            </div>
+            <span class="p-tag" id="tagTrip">Ativar</span>
+          </button>
+        </div>
+
+        <div class="hint" style="margin-top:11px;" data-i18n="chargeOnceHint">Carregar 1x até outra porcentagem (volta ao padrão ao desplugar):</div>
+        <div class="once-row">
+          <button class="small-btn" onclick="chargeOnce(85)">85% 1x</button>
+          <button class="small-btn" onclick="chargeOnce(90)">90% 1x</button>
+          <button class="small-btn" onclick="chargeOnce(95)">95% 1x</button>
+          <button class="small-btn" onclick="chargeOnce(100)">100% 1x</button>
+        </div>
+
+        <div class="quick-row">
+          <button class="small-btn" data-i18n="btnPauseNow" onclick="quickAction('pause')">⏸ Pausar carga agora</button>
+          <button class="small-btn ok" data-i18n="btnResumeNow" onclick="quickAction('resume')">▶ Retomar carga agora</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: TUNING ==================== -->
+    <div class="tab-panel" id="tab-tuning">
+      <div class="card">
+        <div class="card-title"><span data-i18n="chargeLimits">Limites de Carga</span></div>
+
+        <div class="slider-group">
+          <div class="slider-head"><span data-i18n="pauseCapLbl">Pausar carga (pause_capacity)</span><strong id="vPc">80%</strong></div>
+          <input type="range" id="inPc" min="50" max="95" value="80" oninput="syncSliders('pc')">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head"><span data-i18n="resumeCapLbl">Retomar carga (resume_capacity)</span><strong id="vRc">70%</strong></div>
+          <input type="range" id="inRc" min="40" max="90" value="70" oninput="syncSliders('rc')">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="autoShutdownTitle">Desligamento Automático por Bateria</span>
+          <label class="switch">
+            <input type="checkbox" id="chkShutdown" onchange="toggleShutdown()">
+            <span class="slider-sw rose"></span>
+          </label>
+        </div>
+
+        <div id="shutdownControls">
+          <div class="slider-group">
+            <div class="slider-head">
+              <span data-i18n="shutdownCapLbl">Desligar o celular ao atingir (shutdown_capacity)</span>
+              <strong class="rose" id="vSc">5%</strong>
+            </div>
+            <input type="range" class="rose" id="inSc" min="1" max="30" value="5" oninput="syncShutdown(this.value)">
+            <div class="chips" id="scChips">
+              <button class="chip" data-val="0" data-i18n="disabled" onclick="pickShutdownChip(0)">Desativado</button>
+              <button class="chip" data-val="5" onclick="pickShutdownChip(5)">5%</button>
+              <button class="chip" data-val="10" onclick="pickShutdownChip(10)">10%</button>
+              <button class="chip" data-val="15" onclick="pickShutdownChip(15)">15%</button>
+              <button class="chip" data-val="20" onclick="pickShutdownChip(20)">20%</button>
+              <button class="chip" data-val="25" onclick="pickShutdownChip(25)">25%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="warn-box" id="shutdownWarn"></div>
+        <div class="hint" data-i18n="shutdownHint">
+          Quando a bateria estiver descarregando e atingir essa porcentagem (com o aparelho ligado há 15+ min), o ACC envia um aviso e desliga o celular automaticamente para proteger a célula contra descarga profunda.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span data-i18n="currVoltTitle">Corrente e Tensão Máximas</span></div>
+
+        <div class="slider-group">
+          <div class="slider-head"><span data-i18n="maxCurrLbl">Corrente máxima global (mcc)</span><strong id="vMcc">Sem limite</strong></div>
+          <div class="chips" id="mccChips">
+            <button class="chip" data-val="" data-i18n="unlimited" onclick="selectMcc('')">Sem limite</button>
+            <button class="chip" data-val="500" onclick="selectMcc('500')">500 mA</button>
+            <button class="chip" data-val="1000" onclick="selectMcc('1000')">1000 mA</button>
+            <button class="chip" data-val="1500" onclick="selectMcc('1500')">1500 mA</button>
+            <button class="chip" data-val="2000" onclick="selectMcc('2000')">2000 mA</button>
+            <button class="chip" data-val="2500" onclick="selectMcc('2500')">2500 mA</button>
+            <button class="chip" data-val="3000" onclick="selectMcc('3000')">3000 mA</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head"><span data-i18n="maxVoltLbl">Tensão máxima (mcv)</span><strong id="vMcv">Sem limite</strong></div>
+          <div class="chips" id="mcvChips">
+            <button class="chip" data-val="" data-i18n="unlimited" onclick="selectMcv('')">Sem limite</button>
+            <button class="chip" data-val="4000" onclick="selectMcv('4000')">4000 mV</button>
+            <button class="chip" data-val="4100" onclick="selectMcv('4100')">4100 mV</button>
+            <button class="chip" data-val="4150" onclick="selectMcv('4150')">4150 mV</button>
+            <button class="chip" data-val="4200" onclick="selectMcv('4200')">4200 mV</button>
+            <button class="chip" data-val="4250" onclick="selectMcv('4250')">4250 mV</button>
+            <button class="chip" data-val="4300" onclick="selectMcv('4300')">4300 mV</button>
+          </div>
+          <div class="hint" data-i18n="voltHint">O limite de tensão depende de suporte do kernel/PMIC; deixe "Sem limite" se não precisar.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="cooldownTitle">Cooldown (Redução na Reta Final)</span>
+          <label class="switch">
+            <input type="checkbox" id="chkCooldown" onchange="toggleCooldown()">
+            <span class="slider-sw"></span>
+          </label>
+        </div>
+
+        <div id="cooldownControls">
+          <div class="slider-group">
+            <div class="slider-head"><span data-i18n="cooldownCapLbl">Iniciar cooldown a partir de (cc)</span><strong id="vCc">70%</strong></div>
+            <input type="range" id="inCc" min="50" max="90" value="70" oninput="syncCooldownCap(this.value)">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span data-i18n="cooldownCurrLbl">Corrente durante o cooldown (cdc)</span><strong id="vCdc">1500 mA</strong></div>
+            <div class="chips" id="cdcChips">
+              <button class="chip" data-val="" data-i18n="off" onclick="selectCdc('')">Desligado</button>
+              <button class="chip" data-val="500" onclick="selectCdc('500')">500 mA</button>
+              <button class="chip" data-val="1000" onclick="selectCdc('1000')">1000 mA</button>
+              <button class="chip" data-val="1500" onclick="selectCdc('1500')">1500 mA</button>
+              <button class="chip" data-val="2000" onclick="selectCdc('2000')">2000 mA</button>
+            </div>
+          </div>
+
+          <div class="temp-grid">
+            <div class="temp-box">
+              <span class="t-lbl" data-i18n="cchLbl">Tempo carga (cch)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepCycle('cch', -5)">−</button>
+                <span class="step-val" id="vCch">0s</span>
+                <button class="step-btn" onclick="stepCycle('cch', 5)">+</button>
+              </div>
+            </div>
+            <div class="temp-box">
+              <span class="t-lbl" data-i18n="cpLbl">Tempo pausa (cp)</span>
+              <div class="stepper">
+                <button class="step-btn" onclick="stepCycle('cp', -5)">−</button>
+                <span class="step-val" id="vCp">10s</span>
+                <button class="step-btn" onclick="stepCycle('cp', 5)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="hint" data-i18n="cooldownHint">Com cch = 0s e corrente definida (ex.: 1500 mA), o ACC reduz a corrente de forma contínua sem ficar cortando o carregador.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span data-i18n="thermalTitle">Proteção Térmica (°C)</span></div>
+        <div class="temp-grid">
+          <div class="temp-box">
+            <span class="t-lbl" data-i18n="ctLbl">Cooldown (ct)</span>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepTemp('ct', -1)">−</button>
+              <span class="step-val" id="vCt">38°C</span>
+              <button class="step-btn" onclick="stepTemp('ct', 1)">+</button>
+            </div>
+          </div>
+          <div class="temp-box">
+            <span class="t-lbl" data-i18n="mtLbl">Pausar / Max (mt)</span>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepTemp('mt', -1)">−</button>
+              <span class="step-val" id="vMt">42°C</span>
+              <button class="step-btn" onclick="stepTemp('mt', 1)">+</button>
+            </div>
+          </div>
+          <div class="temp-box">
+            <span class="t-lbl" data-i18n="rtLbl">Retomar (rt)</span>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepTemp('rt', -1)">−</button>
+              <span class="step-val" id="vRt">39°C</span>
+              <button class="step-btn" onclick="stepTemp('rt', 1)">+</button>
+            </div>
+          </div>
+          <div class="temp-box">
+            <span class="t-lbl" data-i18n="stLbl">Desligar calor (st)</span>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepTemp('st', -1)">−</button>
+              <span class="step-val" id="vSt" style="color:#fda4af;">55°C</span>
+              <button class="step-btn" onclick="stepTemp('st', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="apply-btn" id="applyTuningBtn" data-i18n="saveTuningBtn" onclick="applyTuning()">Salvar Todas as Configurações</button>
+    </div>
+
+    <!-- ==================== TAB 3: ADVANCED ==================== -->
+    <div class="tab-panel" id="tab-advanced">
+      <div class="card">
+        <div class="card-title"><span data-i18n="advBehaviorTitle">Comportamento e Modo Idle</span></div>
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swAllowIdleT">Permitir Battery Idle acima do limite</span>
+              <span class="t-sub" data-i18n="swAllowIdleS">allow_idle_above_pcap · mantém energia direto do carregador</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swAllowIdle"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swPrioIdleT">Priorizar modo Battery Idle (bypass)</span>
+              <span class="t-sub" data-i18n="swPrioIdleS">prioritize_batt_idle_mode · útil ao usar o celular na tomada</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swPrioIdle"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swOffMidT">Desligar carga no meio (off_mid)</span>
+              <span class="t-sub" data-i18n="swOffMidS">Pausa a carga mesmo abaixo do limite ao atingir temp máxima</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swOffMid"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swRebootT">Retomar carga após reiniciar</span>
+              <span class="t-sub" data-i18n="swRebootS">reboot_resume · libera carga logo após um reboot</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swRebootResume"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swResetPauseT">Resetar estatísticas ao pausar</span>
+              <span class="t-sub" data-i18n="swResetPauseS">reset_batt_stats_on_pause · limpa gráfico ao atingir limite</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swResetPause"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swResetUnplugT">Resetar estatísticas ao desplugar</span>
+              <span class="t-sub" data-i18n="swResetUnplugS">reset_batt_stats_on_unplug · limpa gráfico ao tirar do cabo</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swResetUnplug"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swWorkaroundT">Workaround de status da bateria</span>
+              <span class="t-sub" data-i18n="swWorkaroundS">batt_status_workaround · melhora detecção de carga</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swBattWorkaround"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <span class="t-title" data-i18n="swCapMaskT">Mascarar % da bateria (capacity_mask)</span>
+              <span class="t-sub" data-i18n="swCapMaskS">Faz o Android exibir o limite (ex.: 80%) como se fosse 100%</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swCapMask"><span class="slider-sw"></span></label>
+          </div>
+        </div>
+
+        <button class="apply-btn" id="applyAdvBtn" style="margin-top:12px;" data-i18n="saveAdvBtn" onclick="applyAdvanced()">Salvar Opções Avançadas</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span data-i18n="daemonCtrlTitle">Controle do Daemon ACC</span></div>
+        <div class="quick-row" style="margin-top:0;">
+          <button class="small-btn ok" data-i18n="btnDaemonRestart" onclick="daemonAction('restart')">↻ Iniciar / Reiniciar accd</button>
+          <button class="small-btn danger" data-i18n="btnDaemonStop" onclick="daemonAction('stop')">⏹ Parar accd</button>
+        </div>
+      </div>
+
+      <div class="card" id="statusViewerCard">
+        <div class="card-title">
+          <span data-i18n="statusViewerTitle">Visualizador de Status (acc -i)</span>
+          <span class="badge cyan" id="statusTimeBadge">--:--:--</span>
+        </div>
+
+        <div class="kv-list" id="accInfoKv"></div>
+
+        <details open style="margin-top:10px;">
+          <summary data-i18n="rawInfoSummary">▸ Saída bruta (acc -i)</summary>
+          <pre class="raw-cfg" id="rawInfo">...</pre>
+        </details>
+
+        <div class="quick-row">
+          <button class="small-btn ok" data-i18n="btnRefreshInfo" onclick="refreshAccInfo()">↻ Atualizar acc -i</button>
+          <button class="small-btn" data-i18n="btnCopyInfo" onclick="copyAccInfo()">📋 Copiar saída</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span data-i18n="diagTitle">Diagnóstico Técnico</span></div>
+        <div class="kv-list">
+          <div class="kv-item"><span data-i18n="dVerLbl">Versão do ACC</span><span id="dVer">--</span></div>
+          <div class="kv-item"><span data-i18n="dDaemonLbl">Daemon</span><span id="dDaemon">--</span></div>
+          <div class="kv-item"><span data-i18n="dChgLbl">Carregador</span><span id="dChgType">--</span></div>
+          <div class="kv-item"><span>Charging Switch</span><span id="dSwitch">--</span></div>
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary data-i18n="rawCfgSummary">▸ Ver configuração completa (acc -s)</summary>
+          <pre class="raw-cfg" id="rawCfg">...</pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const I18N = {
+      pt: {
+        htmlLang: 'pt-BR',
+        appTitle: 'ACC Controle Visual',
+        loading: 'Carregando status do ACC...',
+        tabHome: 'Início', tabTuning: 'Ajustes', tabAdvanced: 'Avançado',
+        liveBattery: 'Bateria em Tempo Real',
+        mTemp: 'Temp', mCur: 'Corrente', mVol: 'Tensão', mPwr: 'Potência',
+        oneTapProfiles: 'Perfis em 1 Toque',
+        profDailyName: 'Dia a dia (80%)',
+        profDailyDesc: '80%/70% · Turbo até 70% · Cooldown 1500mA · 38/42/39°C',
+        profSlowName: 'Carga Lenta / Noturna',
+        profSlowDesc: '80%/70% · Limite 1500mA o tempo todo · 38/42/39°C',
+        profTripName: 'Viagem (100% uma vez)',
+        profTripDesc: 'Carrega até 100% só desta vez · volta ao padrão ao desplugar',
+        chargeOnceHint: 'Carregar 1x até outra porcentagem (volta ao padrão ao desplugar):',
+        btnPauseNow: '⏸ Pausar carga agora', btnResumeNow: '▶ Retomar carga agora',
+        chargeLimits: 'Limites de Carga',
+        pauseCapLbl: 'Pausar carga (pause_capacity)', resumeCapLbl: 'Retomar carga (resume_capacity)',
+        autoShutdownTitle: 'Desligamento Automático por Bateria',
+        shutdownCapLbl: 'Desligar o celular ao atingir (shutdown_capacity)',
+        disabled: 'Desativado', unlimited: 'Sem limite', off: 'Desligado',
+        shutdownHint: 'Quando a bateria estiver descarregando e atingir essa porcentagem (com o aparelho ligado há 15+ min), o ACC envia um aviso e desliga o celular automaticamente para proteger a célula contra descarga profunda.',
+        currVoltTitle: 'Corrente e Tensão Máximas',
+        maxCurrLbl: 'Corrente máxima global (mcc)', maxVoltLbl: 'Tensão máxima (mcv)',
+        voltHint: 'O limite de tensão depende de suporte do kernel/PMIC; deixe "Sem limite" se não precisar.',
+        cooldownTitle: 'Cooldown (Redução na Reta Final)',
+        cooldownCapLbl: 'Iniciar cooldown a partir de (cc)', cooldownCurrLbl: 'Corrente durante o cooldown (cdc)',
+        cchLbl: 'Tempo carga (cch)', cpLbl: 'Tempo pausa (cp)',
+        cooldownHint: 'Com cch = 0s e corrente definida (ex.: 1500 mA), o ACC reduz a corrente de forma contínua sem ficar cortando o carregador.',
+        thermalTitle: 'Proteção Térmica (°C)',
+        ctLbl: 'Cooldown (ct)', mtLbl: 'Pausar / Max (mt)', rtLbl: 'Retomar (rt)', stLbl: 'Desligar calor (st)',
+        saveTuningBtn: 'Salvar Todas as Configurações',
+        advBehaviorTitle: 'Comportamento e Modo Idle',
+        swAllowIdleT: 'Permitir Battery Idle acima do limite',
+        swAllowIdleS: 'allow_idle_above_pcap · mantém energia direto do carregador',
+        swPrioIdleT: 'Priorizar modo Battery Idle (bypass)',
+        swPrioIdleS: 'prioritize_batt_idle_mode · útil ao usar o celular na tomada',
+        swOffMidT: 'Desligar carga no meio (off_mid)',
+        swOffMidS: 'Pausa a carga mesmo abaixo do limite ao atingir temp máxima',
+        swRebootT: 'Retomar carga após reiniciar',
+        swRebootS: 'reboot_resume · libera carga logo após um reboot',
+        swResetPauseT: 'Resetar estatísticas ao pausar',
+        swResetPauseS: 'reset_batt_stats_on_pause · limpa gráfico ao atingir limite',
+        swResetUnplugT: 'Resetar estatísticas ao desplugar',
+        swResetUnplugS: 'reset_batt_stats_on_unplug · limpa gráfico ao tirar do cabo',
+        swWorkaroundT: 'Workaround de status da bateria',
+        swWorkaroundS: 'batt_status_workaround · melhora detecção de carga',
+        swCapMaskT: 'Mascarar % da bateria (capacity_mask)',
+        swCapMaskS: 'Faz o Android exibir o limite (ex.: 80%) como se fosse 100%',
+        saveAdvBtn: 'Salvar Opções Avançadas',
+        daemonCtrlTitle: 'Controle do Daemon ACC',
+        btnDaemonRestart: '↻ Iniciar / Reiniciar accd', btnDaemonStop: '⏹ Parar accd',
+        diagTitle: 'Diagnóstico Técnico',
+        dVerLbl: 'Versão do ACC', dDaemonLbl: 'Daemon', dChgLbl: 'Carregador',
+        rawCfgSummary: '▸ Ver configuração completa (acc -s)',
+        tagApply: 'Aplicar', tagActivate: 'Ativar', tagActive: 'Ativo',
+        stCharging: 'Carregando', stDischarging: 'Descarregando', stFull: 'Cheia', stPaused: 'Pausada',
+        profTripShort: 'Viagem (1x)', profDailyShort: 'Dia a dia (80%)', profSlowShort: 'Carga Lenta (1500mA)',
+        profCustom: 'Personalizado ({pc}%/{rc}%)',
+        limTrip: 'Lim: 100% (1x)', limPair: 'Lim: {pc}%/{rc}%', offVal: 'Off: {sc}%', offNone: 'Off: Desl.',
+        daemonActiveLine: 'Daemon ativo · Temp {ct}/{mt}/{rt}°C · Off {off}',
+        daemonStopped: 'Daemon parado',
+        warnShutdownNow: 'Atenção: sua bateria está em {lvl}% agora (descarregando). Salvar {sc}% fará o ACC iniciar o desligamento imediato!',
+        toastApplying: 'Aplicando...', toastDailyOk: 'Perfil Dia a dia (80%) aplicado!',
+        toastSlowOk: 'Perfil Carga Lenta (1500mA) aplicado!',
+        toastOnceOk: 'Carga única até {cap}% ativada! Volta ao padrão ao desplugar.',
+        toastPaused: 'Carregamento pausado!', toastResumed: 'Carregamento retomado!',
+        toastDaemonRestart: 'Daemon ACC reiniciado!', toastDaemonStop: 'Daemon ACC parado!',
+        toastTuningSaved: 'Salvo: {pc}%/{rc}% | Off {off} | {ct}/{mt}/{rt}/{st}°C',
+        toastAdvSaved: 'Opções avançadas salvas!',
+        errRcPc: 'Retomar carga deve ser menor que Pausar carga.',
+        errTemps: 'Temperaturas inválidas: Retomar < Max < Desligar.',
+        errScRc: 'Desligamento automático deve ser menor que Retomar carga.',
+        errPrefix: 'Erro: ',
+        openStatusViewer: '📊 Ver status completo (acc -i) ▸',
+        statusViewerTitle: 'Visualizador de Status (acc -i)',
+        rawInfoSummary: '▸ Saída bruta (acc -i)',
+        btnRefreshInfo: '↻ Atualizar acc -i',
+        btnCopyInfo: '📋 Copiar saída',
+        toastInfoUpdated: 'Status (acc -i) atualizado!',
+        toastCopied: 'Saída de acc -i copiada!',
+        toastCopyErr: 'Não foi possível copiar automaticamente.'
+      },
+      en: {
+        htmlLang: 'en',
+        appTitle: 'ACC Visual Control',
+        loading: 'Loading ACC status...',
+        tabHome: 'Home', tabTuning: 'Settings', tabAdvanced: 'Advanced',
+        liveBattery: 'Live Battery',
+        mTemp: 'Temp', mCur: 'Current', mVol: 'Voltage', mPwr: 'Power',
+        oneTapProfiles: '1-Tap Profiles',
+        profDailyName: 'Daily (80%)',
+        profDailyDesc: '80%/70% · Turbo up to 70% · Cooldown 1500mA · 38/42/39°C',
+        profSlowName: 'Slow / Night Charge',
+        profSlowDesc: '80%/70% · 1500mA limit at all times · 38/42/39°C',
+        profTripName: 'Trip (100% once)',
+        profTripDesc: 'Charges to 100% once · restores default after unplugging',
+        chargeOnceHint: 'Charge once to another level (restores default on unplug):',
+        btnPauseNow: '⏸ Pause charging now', btnResumeNow: '▶ Resume charging now',
+        chargeLimits: 'Charge Limits',
+        pauseCapLbl: 'Pause charging (pause_capacity)', resumeCapLbl: 'Resume charging (resume_capacity)',
+        autoShutdownTitle: 'Auto Battery Shutdown',
+        shutdownCapLbl: 'Power off phone at (shutdown_capacity)',
+        disabled: 'Disabled', unlimited: 'Unlimited', off: 'Off',
+        shutdownHint: 'When discharging reaches this level (after 15+ min uptime), ACC posts a warning notification and safely powers off the phone to prevent deep discharge wear.',
+        currVoltTitle: 'Max Current & Voltage',
+        maxCurrLbl: 'Global max current (mcc)', maxVoltLbl: 'Max voltage (mcv)',
+        voltHint: 'Voltage limiting depends on kernel/PMIC support; leave "Unlimited" if not needed.',
+        cooldownTitle: 'Cooldown (Late-Stage Throttling)',
+        cooldownCapLbl: 'Start cooldown at (cc)', cooldownCurrLbl: 'Cooldown current (cdc)',
+        cchLbl: 'Charge time (cch)', cpLbl: 'Pause time (cp)',
+        cooldownHint: 'With cch = 0s and a current limit set (e.g. 1500 mA), ACC throttles current continuously without toggling the charger switch.',
+        thermalTitle: 'Thermal Protection (°C)',
+        ctLbl: 'Cooldown (ct)', mtLbl: 'Pause / Max (mt)', rtLbl: 'Resume (rt)', stLbl: 'Heat Shutdown (st)',
+        saveTuningBtn: 'Save All Settings',
+        advBehaviorTitle: 'Behavior & Battery Idle',
+        swAllowIdleT: 'Allow Battery Idle above limit',
+        swAllowIdleS: 'allow_idle_above_pcap · draw power directly from charger',
+        swPrioIdleT: 'Prioritize Battery Idle (bypass)',
+        swPrioIdleS: 'prioritize_batt_idle_mode · great when using phone plugged in',
+        swOffMidT: 'Stop charging mid-range (off_mid)',
+        swOffMidS: 'Pause charging below limit when max temp is reached',
+        swRebootT: 'Resume charging after reboot',
+        swRebootS: 'reboot_resume · re-enable charging right after reboot',
+        swResetPauseT: 'Reset battery stats on pause',
+        swResetPauseS: 'reset_batt_stats_on_pause · clear graph at pause limit',
+        swResetUnplugT: 'Reset battery stats on unplug',
+        swResetUnplugS: 'reset_batt_stats_on_unplug · clear graph when unplugged',
+        swWorkaroundT: 'Battery status workaround',
+        swWorkaroundS: 'batt_status_workaround · improves charging state detection',
+        swCapMaskT: 'Mask battery % (capacity_mask)',
+        swCapMaskS: 'Makes Android display the limit (e.g. 80%) as 100%',
+        saveAdvBtn: 'Save Advanced Options',
+        daemonCtrlTitle: 'ACC Daemon Control',
+        btnDaemonRestart: '↻ Start / Restart accd', btnDaemonStop: '⏹ Stop accd',
+        diagTitle: 'Technical Diagnostics',
+        dVerLbl: 'ACC Version', dDaemonLbl: 'Daemon', dChgLbl: 'Charger',
+        rawCfgSummary: '▸ View full config (acc -s)',
+        tagApply: 'Apply', tagActivate: 'Enable', tagActive: 'Active',
+        stCharging: 'Charging', stDischarging: 'Discharging', stFull: 'Full', stPaused: 'Paused',
+        profTripShort: 'Trip (1x)', profDailyShort: 'Daily (80%)', profSlowShort: 'Slow (1500mA)',
+        profCustom: 'Custom ({pc}%/{rc}%)',
+        limTrip: 'Lim: 100% (1x)', limPair: 'Lim: {pc}%/{rc}%', offVal: 'Off: {sc}%', offNone: 'Off: None',
+        daemonActiveLine: 'Daemon active · Temp {ct}/{mt}/{rt}°C · Off {off}',
+        daemonStopped: 'Daemon stopped',
+        warnShutdownNow: 'Warning: battery is at {lvl}% (discharging). Saving {sc}% will trigger an immediate shutdown!',
+        toastApplying: 'Applying...', toastDailyOk: 'Daily (80%) profile applied!',
+        toastSlowOk: 'Slow Charge (1500mA) profile applied!',
+        toastOnceOk: 'One-time charge to {cap}% active! Restores default on unplug.',
+        toastPaused: 'Charging paused!', toastResumed: 'Charging resumed!',
+        toastDaemonRestart: 'ACC daemon restarted!', toastDaemonStop: 'ACC daemon stopped!',
+        toastTuningSaved: 'Saved: {pc}%/{rc}% | Off {off} | {ct}/{mt}/{rt}/{st}°C',
+        toastAdvSaved: 'Advanced options saved!',
+        errRcPc: 'Resume capacity must be lower than Pause capacity.',
+        errTemps: 'Invalid temps: Resume < Max < Shutdown.',
+        errScRc: 'Auto shutdown must be lower than Resume capacity.',
+        errPrefix: 'Error: ',
+        openStatusViewer: '📊 Full status viewer (acc -i) ▸',
+        statusViewerTitle: 'Status Viewer (acc -i)',
+        rawInfoSummary: '▸ Raw output (acc -i)',
+        btnRefreshInfo: '↻ Refresh acc -i',
+        btnCopyInfo: '📋 Copy output',
+        toastInfoUpdated: 'Status (acc -i) updated!',
+        toastCopied: 'acc -i output copied!',
+        toastCopyErr: 'Could not copy automatically.'
+      },
+      es: {
+        htmlLang: 'es',
+        appTitle: 'ACC Control Visual',
+        loading: 'Cargando estado de ACC...',
+        tabHome: 'Inicio', tabTuning: 'Ajustes', tabAdvanced: 'Avanzado',
+        liveBattery: 'Batería en Tiempo Real',
+        mTemp: 'Temp', mCur: 'Corriente', mVol: 'Voltaje', mPwr: 'Potencia',
+        oneTapProfiles: 'Perfiles en 1 Toque',
+        profDailyName: 'Diario (80%)',
+        profDailyDesc: '80%/70% · Turbo hasta 70% · Cooldown 1500mA · 38/42/39°C',
+        profSlowName: 'Carga Lenta / Nocturna',
+        profSlowDesc: '80%/70% · Límite 1500mA todo el tiempo · 38/42/39°C',
+        profTripName: 'Viaje (100% una vez)',
+        profTripDesc: 'Carga hasta 100% solo esta vez · vuelve al patrón al desconectar',
+        chargeOnceHint: 'Cargar 1 vez hasta otro porcentaje (vuelve al patrón al desconectar):',
+        btnPauseNow: '⏸ Pausar carga ahora', btnResumeNow: '▶ Reanudar carga ahora',
+        chargeLimits: 'Límites de Carga',
+        pauseCapLbl: 'Pausar carga (pause_capacity)', resumeCapLbl: 'Reanudar carga (resume_capacity)',
+        autoShutdownTitle: 'Apagado Automático por Batería',
+        shutdownCapLbl: 'Apagar teléfono al llegar a (shutdown_capacity)',
+        disabled: 'Desactivado', unlimited: 'Sin límite', off: 'Apagado',
+        shutdownHint: 'Al descargarse y llegar a este nivel (tras 15+ min encendido), ACC envía una alerta y apaga el teléfono automáticamente para evitar descarga profunda.',
+        currVoltTitle: 'Corriente y Voltaje Máximos',
+        maxCurrLbl: 'Corriente máxima global (mcc)', maxVoltLbl: 'Voltaje máximo (mcv)',
+        voltHint: 'El límite de voltaje depende del kernel/PMIC; deja "Sin límite" si no lo necesitas.',
+        cooldownTitle: 'Cooldown (Reducción al Final)',
+        cooldownCapLbl: 'Iniciar cooldown desde (cc)', cooldownCurrLbl: 'Corriente en cooldown (cdc)',
+        cchLbl: 'Tiempo carga (cch)', cpLbl: 'Tiempo pausa (cp)',
+        cooldownHint: 'Con cch = 0s y corriente fijada (ej. 1500 mA), ACC limita la corriente de forma continua sin cortar el cargador.',
+        thermalTitle: 'Protección Térmica (°C)',
+        ctLbl: 'Cooldown (ct)', mtLbl: 'Pausar / Max (mt)', rtLbl: 'Reanudar (rt)', stLbl: 'Apagar calor (st)',
+        saveTuningBtn: 'Guardar Toda la Configuración',
+        advBehaviorTitle: 'Comportamiento y Modo Idle',
+        swAllowIdleT: 'Permitir Battery Idle sobre el límite',
+        swAllowIdleS: 'allow_idle_above_pcap · alimenta directo desde el cargador',
+        swPrioIdleT: 'Priorizar Battery Idle (bypass)',
+        swPrioIdleS: 'prioritize_batt_idle_mode · ideal al usar el teléfono enchufado',
+        swOffMidT: 'Cortar carga a mitad (off_mid)',
+        swOffMidS: 'Pausa la carga bajo el límite al alcanzar temp máxima',
+        swRebootT: 'Reanudar carga al reiniciar',
+        swRebootS: 'reboot_resume · reactiva la carga tras reiniciar',
+        swResetPauseT: 'Reiniciar estadísticas al pausar',
+        swResetPauseS: 'reset_batt_stats_on_pause · limpia gráfico al llegar al límite',
+        swResetUnplugT: 'Reiniciar estadísticas al desconectar',
+        swResetUnplugS: 'reset_batt_stats_on_unplug · limpia gráfico al quitar cable',
+        swWorkaroundT: 'Workaround de estado de batería',
+        swWorkaroundS: 'batt_status_workaround · mejora detección de carga',
+        swCapMaskT: 'Enmascarar % de batería (capacity_mask)',
+        swCapMaskS: 'Hace que Android muestre el límite (ej. 80%) como 100%',
+        saveAdvBtn: 'Guardar Opciones Avanzadas',
+        daemonCtrlTitle: 'Control del Daemon ACC',
+        btnDaemonRestart: '↻ Iniciar / Reiniciar accd', btnDaemonStop: '⏹ Detener accd',
+        diagTitle: 'Diagnóstico Técnico',
+        dVerLbl: 'Versión ACC', dDaemonLbl: 'Daemon', dChgLbl: 'Cargador',
+        rawCfgSummary: '▸ Ver configuración completa (acc -s)',
+        tagApply: 'Aplicar', tagActivate: 'Activar', tagActive: 'Activo',
+        stCharging: 'Cargando', stDischarging: 'Descargando', stFull: 'Llena', stPaused: 'Pausada',
+        profTripShort: 'Viaje (1x)', profDailyShort: 'Diario (80%)', profSlowShort: 'Lenta (1500mA)',
+        profCustom: 'Personalizado ({pc}%/{rc}%)',
+        limTrip: 'Lím: 100% (1x)', limPair: 'Lím: {pc}%/{rc}%', offVal: 'Off: {sc}%', offNone: 'Off: No',
+        daemonActiveLine: 'Daemon activo · Temp {ct}/{mt}/{rt}°C · Off {off}',
+        daemonStopped: 'Daemon detenido',
+        warnShutdownNow: 'Atención: la batería está en {lvl}% (descargando). Guardar {sc}% iniciará el apagado inmediato.',
+        toastApplying: 'Aplicando...', toastDailyOk: '¡Perfil Diario (80%) aplicado!',
+        toastSlowOk: '¡Perfil Carga Lenta (1500mA) aplicado!',
+        toastOnceOk: '¡Carga única hasta {cap}% activada! Vuelve al patrón al desconectar.',
+        toastPaused: '¡Carga pausada!', toastResumed: '¡Carga reanudada!',
+        toastDaemonRestart: '¡Daemon ACC reiniciado!', toastDaemonStop: '¡Daemon ACC detenido!',
+        toastTuningSaved: 'Guardado: {pc}%/{rc}% | Off {off} | {ct}/{mt}/{rt}/{st}°C',
+        toastAdvSaved: '¡Opciones avanzadas guardadas!',
+        errRcPc: 'Reanudar carga debe ser menor que Pausar carga.',
+        errTemps: 'Temperaturas inválidas: Reanudar < Max < Apagar.',
+        errScRc: 'Apagado automático debe ser menor que Reanudar carga.',
+        errPrefix: 'Error: ',
+        openStatusViewer: '📊 Ver estado completo (acc -i) ▸',
+        statusViewerTitle: 'Visor de Estado (acc -i)',
+        rawInfoSummary: '▸ Salida sin procesar (acc -i)',
+        btnRefreshInfo: '↻ Actualizar acc -i',
+        btnCopyInfo: '📋 Copiar salida',
+        toastInfoUpdated: '¡Estado (acc -i) actualizado!',
+        toastCopied: '¡Salida de acc -i copiada!',
+        toastCopyErr: 'No se pudo copiar automáticamente.'
+      },
+      ru: {
+        htmlLang: 'ru',
+        appTitle: 'ACC Панель Управления',
+        loading: 'Загрузка статуса ACC...',
+        tabHome: 'Главная', tabTuning: 'Настройки', tabAdvanced: 'Расширен.',
+        liveBattery: 'Батарея в реальном времени',
+        mTemp: 'Темп', mCur: 'Ток', mVol: 'Напр.', mPwr: 'Мощн.',
+        oneTapProfiles: 'Профили в 1 касание',
+        profDailyName: 'Повседневный (80%)',
+        profDailyDesc: '80%/70% · Турбо до 70% · Cooldown 1500мА · 38/42/39°C',
+        profSlowName: 'Медленная / Ночная',
+        profSlowDesc: '80%/70% · Лимит 1500мА постоянно · 38/42/39°C',
+        profTripName: 'Поездка (100% 1 раз)',
+        profTripDesc: 'Заряд до 100% один раз · возврат после отключения кабеля',
+        chargeOnceHint: 'Разовый заряд до другого уровня (возврат после отключения):',
+        btnPauseNow: '⏸ Пауза зарядки', btnResumeNow: '▶ Продолжить зарядку',
+        chargeLimits: 'Лимиты Заряда',
+        pauseCapLbl: 'Пауза заряда (pause_capacity)', resumeCapLbl: 'Возобновить заряд (resume_capacity)',
+        autoShutdownTitle: 'Автовыключение по заряду',
+        shutdownCapLbl: 'Выключить телефон при (shutdown_capacity)',
+        disabled: 'Выкл', unlimited: 'Без лимита', off: 'Выкл',
+        shutdownHint: 'При разряде до этого уровня (после 15+ мин работы) ACC покажет уведомление и безопасно выключит устройство для защиты батареи.',
+        currVoltTitle: 'Макс. Ток и Напряжение',
+        maxCurrLbl: 'Макс. ток зарядки (mcc)', maxVoltLbl: 'Макс. напряжение (mcv)',
+        voltHint: 'Лимит напряжения зависит от ядра/PMIC; оставьте «Без лимита», если не требуется.',
+        cooldownTitle: 'Cooldown (Снижение в конце)',
+        cooldownCapLbl: 'Начать cooldown с (cc)', cooldownCurrLbl: 'Ток в режиме cooldown (cdc)',
+        cchLbl: 'Заряд (cch)', cpLbl: 'Пауза (cp)',
+        cooldownHint: 'При cch = 0s и заданном токе (напр. 1500 мА) ACC плавно снижает ток без отключения зарядки.',
+        thermalTitle: 'Термозащита (°C)',
+        ctLbl: 'Cooldown (ct)', mtLbl: 'Пауза / Макс (mt)', rtLbl: 'Возврат (rt)', stLbl: 'Выкл. перегрев (st)',
+        saveTuningBtn: 'Сохранить Все Настройки',
+        advBehaviorTitle: 'Поведение и Режим Idle',
+        swAllowIdleT: 'Разрешить Battery Idle выше лимита',
+        swAllowIdleS: 'allow_idle_above_pcap · питание напрямую от зарядки',
+        swPrioIdleT: 'Приоритет Battery Idle (bypass)',
+        swPrioIdleS: 'prioritize_batt_idle_mode · удобно при работе от сети',
+        swOffMidT: 'Отключать заряд в середине (off_mid)',
+        swOffMidS: 'Пауза заряда ниже лимита при перегреве',
+        swRebootT: 'Возобновлять заряд после перезагрузки',
+        swRebootS: 'reboot_resume · включить заряд сразу после reboot',
+        swResetPauseT: 'Сброс статистики при паузе',
+        swResetPauseS: 'reset_batt_stats_on_pause · очистка графика на лимите',
+        swResetUnplugT: 'Сброс статистики при отключении',
+        swResetUnplugS: 'reset_batt_stats_on_unplug · очистка при снятии с кабеля',
+        swWorkaroundT: 'Обход статуса батареи',
+        swWorkaroundS: 'batt_status_workaround · улучшает определение статуса',
+        swCapMaskT: 'Маскировать % батареи (capacity_mask)',
+        swCapMaskS: 'Android показывает лимит (напр. 80%) как 100%',
+        saveAdvBtn: 'Сохранить Расширенные',
+        daemonCtrlTitle: 'Управление Демоном ACC',
+        btnDaemonRestart: '↻ Старт / Рестарт accd', btnDaemonStop: '⏹ Стоп accd',
+        diagTitle: 'Техническая Диагностика',
+        dVerLbl: 'Версия ACC', dDaemonLbl: 'Демон', dChgLbl: 'Зарядник',
+        rawCfgSummary: '▸ Показать полную конфигурацию (acc -s)',
+        tagApply: 'Применить', tagActivate: 'Вкл', tagActive: 'Активен',
+        stCharging: 'Зарядка', stDischarging: 'Разряд', stFull: 'Полный', stPaused: 'Пауза',
+        profTripShort: 'Поездка (1x)', profDailyShort: 'Повседнев. (80%)', profSlowShort: 'Медлен. (1500мА)',
+        profCustom: 'Свой ({pc}%/{rc}%)',
+        limTrip: 'Лим: 100% (1x)', limPair: 'Лим: {pc}%/{rc}%', offVal: 'Выкл: {sc}%', offNone: 'Выкл: Нет',
+        daemonActiveLine: 'Демон активен · Темп {ct}/{mt}/{rt}°C · Выкл {off}',
+        daemonStopped: 'Демон остановлен',
+        warnShutdownNow: 'Внимание: сейчас заряд {lvl}% (разряд). Сохранение {sc}% запустит немедленное выключение!',
+        toastApplying: 'Применение...', toastDailyOk: 'Профиль Повседневный (80%) применён!',
+        toastSlowOk: 'Профиль Медленная (1500мА) применён!',
+        toastOnceOk: 'Разовый заряд до {cap}% активен! Возврат после отключения.',
+        toastPaused: 'Зарядка приостановлена!', toastResumed: 'Зарядка возобновлена!',
+        toastDaemonRestart: 'Демон ACC перезапущен!', toastDaemonStop: 'Демон ACC остановлен!',
+        toastTuningSaved: 'Сохранено: {pc}%/{rc}% | Выкл {off} | {ct}/{mt}/{rt}/{st}°C',
+        toastAdvSaved: 'Расширенные настройки сохранены!',
+        errRcPc: 'Уровень возобновления должен быть ниже уровня паузы.',
+        errTemps: 'Ошибка температур: Возврат < Макс < Выкл.',
+        errScRc: 'Автовыключение должно быть ниже уровня возобновления.',
+        errPrefix: 'Ошибка: ',
+        openStatusViewer: '📊 Полный статус (acc -i) ▸',
+        statusViewerTitle: 'Просмотр Статуса (acc -i)',
+        rawInfoSummary: '▸ Полный вывод (acc -i)',
+        btnRefreshInfo: '↻ Обновить acc -i',
+        btnCopyInfo: '📋 Копировать',
+        toastInfoUpdated: 'Статус (acc -i) обновлён!',
+        toastCopied: 'Вывод acc -i скопирован!',
+        toastCopyErr: 'Не удалось скопировать автоматически.'
+      },
+      zh: {
+        htmlLang: 'zh-CN',
+        appTitle: 'ACC 可视化控制',
+        loading: '正在加载 ACC 状态...',
+        tabHome: '主页', tabTuning: '设置', tabAdvanced: '高级',
+        liveBattery: '实时电池状态',
+        mTemp: '温度', mCur: '电流', mVol: '电压', mPwr: '功率',
+        oneTapProfiles: '一键配置方案',
+        profDailyName: '日常模式 (80%)',
+        profDailyDesc: '80%/70% · 70%前快充 · 冷却 1500mA · 38/42/39°C',
+        profSlowName: '夜间慢充 (1500mA)',
+        profSlowDesc: '80%/70% · 全程限流 1500mA · 38/42/39°C',
+        profTripName: '出行模式 (单次 100%)',
+        profTripDesc: '仅本次充至 100% · 拔线后自动恢复默认',
+        chargeOnceHint: '单次充至其他电量（拔掉充电器后自动恢复默认）：',
+        btnPauseNow: '⏸ 立即暂停充电', btnResumeNow: '▶ 立即恢复充电',
+        chargeLimits: '充电电量限制',
+        pauseCapLbl: '停止充电电量 (pause_capacity)', resumeCapLbl: '恢复充电电量 (resume_capacity)',
+        autoShutdownTitle: '低电量自动关机',
+        shutdownCapLbl: '电量低于此值自动关机 (shutdown_capacity)',
+        disabled: '已关闭', unlimited: '无限制', off: '关闭',
+        shutdownHint: '当放电达到此电量（开机超过 15 分钟）时，ACC 会发出通知并自动关机以保护电芯免受过放损伤。',
+        currVoltTitle: '最大电流与电压限制',
+        maxCurrLbl: '全局最大电流 (mcc)', maxVoltLbl: '最大电压 (mcv)',
+        voltHint: '电压限制取决于内核/PMIC 支持；如无需使用请保持“无限制”。',
+        cooldownTitle: '冷却降流（末段保护）',
+        cooldownCapLbl: '开始冷却电量 (cc)', cooldownCurrLbl: '冷却电流 (cdc)',
+        cchLbl: '充电时长 (cch)', cpLbl: '暂停时长 (cp)',
+        cooldownHint: '当 cch = 0s 且设置了冷却电流（如 1500 mA）时，ACC 会持续限流而不会反复断开充电。',
+        thermalTitle: '温控保护 (°C)',
+        ctLbl: '冷却温度 (ct)', mtLbl: '停充上限 (mt)', rtLbl: '恢复温度 (rt)', stLbl: '过热关机 (st)',
+        saveTuningBtn: '保存全部设置',
+        advBehaviorTitle: '行为与旁路供电 (Idle)',
+        swAllowIdleT: '达到上限后允许旁路供电',
+        swAllowIdleS: 'allow_idle_above_pcap · 满限后直接由充电器供电',
+        swPrioIdleT: '优先使用旁路供电模式',
+        swPrioIdleS: 'prioritize_batt_idle_mode · 适合插电使用手机',
+        swOffMidT: '中段强制断充 (off_mid)',
+        swOffMidS: '未达上限但超温时依然暂停充电',
+        swRebootT: '重启后恢复充电',
+        swRebootS: 'reboot_resume · 设备重启后自动允许充电',
+        swResetPauseT: '停充时重置电池统计',
+        swResetPauseS: 'reset_batt_stats_on_pause · 到达上限后重置电量曲线',
+        swResetUnplugT: '拔线时重置电池统计',
+        swResetUnplugS: 'reset_batt_stats_on_unplug · 拔掉电源时重置统计',
+        swWorkaroundT: '电池状态兼容模式',
+        swWorkaroundS: 'batt_status_workaround · 提升部分机型充电状态检测',
+        swCapMaskT: '电量百分比伪装 (capacity_mask)',
+        swCapMaskS: '让系统把停充上限（如 80%）显示为 100%',
+        saveAdvBtn: '保存高级选项',
+        daemonCtrlTitle: 'ACC 守护进程控制',
+        btnDaemonRestart: '↻ 启动 / 重启 accd', btnDaemonStop: '⏹ 停止 accd',
+        diagTitle: '技术诊断信息',
+        dVerLbl: 'ACC 版本', dDaemonLbl: '守护进程', dChgLbl: '充电器类型',
+        rawCfgSummary: '▸ 查看完整配置 (acc -s)',
+        tagApply: '应用', tagActivate: '启用', tagActive: '已启用',
+        stCharging: '充电中', stDischarging: '放电中', stFull: '已充满', stPaused: '已暂停',
+        profTripShort: '出行 (单次)', profDailyShort: '日常 (80%)', profSlowShort: '慢充 (1500mA)',
+        profCustom: '自定义 ({pc}%/{rc}%)',
+        limTrip: '限制: 100% (1x)', limPair: '限制: {pc}%/{rc}%', offVal: '关机: {sc}%', offNone: '关机: 关',
+        daemonActiveLine: '守护运行中 · 温控 {ct}/{mt}/{rt}°C · 关机 {off}',
+        daemonStopped: '守护进程已停止',
+        warnShutdownNow: '警告：当前电量为 {lvl}%（放电中），保存 {sc}% 将立即触发关机！',
+        toastApplying: '正在应用...', toastDailyOk: '已应用日常模式 (80%)！',
+        toastSlowOk: '已应用夜间慢充 (1500mA)！',
+        toastOnceOk: '单次充至 {cap}% 已启用！拔线后自动恢复默认。',
+        toastPaused: '已暂停充电！', toastResumed: '已恢复充电！',
+        toastDaemonRestart: 'ACC 守护进程已重启！', toastDaemonStop: 'ACC 守护进程已停止！',
+        toastTuningSaved: '已保存：{pc}%/{rc}% | 关机 {off} | {ct}/{mt}/{rt}/{st}°C',
+        toastAdvSaved: '高级选项已保存！',
+        errRcPc: '恢复电量必须低于停止电量。',
+        errTemps: '温度无效：恢复 < 上限 < 过热关机。',
+        errScRc: '自动关机电量必须低于恢复电量。',
+        errPrefix: '错误：',
+        openStatusViewer: '📊 查看完整状态 (acc -i) ▸',
+        statusViewerTitle: '状态查看器 (acc -i)',
+        rawInfoSummary: '▸ 原始输出 (acc -i)',
+        btnRefreshInfo: '↻ 刷新 acc -i',
+        btnCopyInfo: '📋 复制输出',
+        toastInfoUpdated: '状态 (acc -i) 已刷新！',
+        toastCopied: '已复制 acc -i 输出！',
+        toastCopyErr: '无法自动复制。'
+      },
+      id: {
+        htmlLang: 'id',
+        appTitle: 'ACC Kontrol Visual',
+        loading: 'Memuat status ACC...',
+        tabHome: 'Beranda', tabTuning: 'Pengaturan', tabAdvanced: 'Lanjutan',
+        liveBattery: 'Baterai Langsung',
+        mTemp: 'Suhu', mCur: 'Arus', mVol: 'Tegangan', mPwr: 'Daya',
+        oneTapProfiles: 'Profil 1 Ketukan',
+        profDailyName: 'Harian (80%)',
+        profDailyDesc: '80%/70% · Turbo s/d 70% · Cooldown 1500mA · 38/42/39°C',
+        profSlowName: 'Lambat / Malam',
+        profSlowDesc: '80%/70% · Batas 1500mA terus · 38/42/39°C',
+        profTripName: 'Perjalanan (100% 1x)',
+        profTripDesc: 'Isi 100% sekali saja · kembali normal setelah cabut kabel',
+        chargeOnceHint: 'Isi sekali ke persentase lain (kembali normal saat dicabut):',
+        btnPauseNow: '⏸ Jeda cas sekarang', btnResumeNow: '▶ Lanjut cas sekarang',
+        chargeLimits: 'Batas Pengisian',
+        pauseCapLbl: 'Jeda pengisian (pause_capacity)', resumeCapLbl: 'Lanjut pengisian (resume_capacity)',
+        autoShutdownTitle: 'Mati Otomatis Baterai Rendah',
+        shutdownCapLbl: 'Matikan HP saat mencapai (shutdown_capacity)',
+        disabled: 'Nonaktif', unlimited: 'Tanpa batas', off: 'Mati',
+        shutdownHint: 'Saat baterai turun ke level ini (setelah menyala 15+ menit), ACC mengirim peringatan lalu mematikan HP otomatis untuk mencegah kerusakan sel.',
+        currVoltTitle: 'Arus & Tegangan Maksimal',
+        maxCurrLbl: 'Arus maks global (mcc)', maxVoltLbl: 'Tegangan maks (mcv)',
+        voltHint: 'Batas tegangan tergantung dukungan kernel/PMIC; pilih "Tanpa batas" jika tidak perlu.',
+        cooldownTitle: 'Cooldown (Pelambatan Akhir)',
+        cooldownCapLbl: 'Mulai cooldown di (cc)', cooldownCurrLbl: 'Arus saat cooldown (cdc)',
+        cchLbl: 'Waktu cas (cch)', cpLbl: 'Waktu jeda (cp)',
+        cooldownHint: 'Dengan cch = 0s dan arus disetel (mis. 1500 mA), ACC menurunkan arus secara stabil tanpa memutus cas.',
+        thermalTitle: 'Perlindungan Suhu (°C)',
+        ctLbl: 'Cooldown (ct)', mtLbl: 'Jeda / Maks (mt)', rtLbl: 'Lanjut (rt)', stLbl: 'Mati Panas (st)',
+        saveTuningBtn: 'Simpan Semua Pengaturan',
+        advBehaviorTitle: 'Perilaku & Mode Idle',
+        swAllowIdleT: 'Izinkan Battery Idle di atas batas',
+        swAllowIdleS: 'allow_idle_above_pcap · daya langsung dari charger',
+        swPrioIdleT: 'Prioritaskan Battery Idle (bypass)',
+        swPrioIdleS: 'prioritize_batt_idle_mode · cocok saat dipakai sambil dicas',
+        swOffMidT: 'Hentikan cas di tengah (off_mid)',
+        swOffMidS: 'Jeda pengisian di bawah batas saat suhu maksimal tercapai',
+        swRebootT: 'Lanjut cas setelah reboot',
+        swRebootS: 'reboot_resume · aktifkan cas lagi setelah restart',
+        swResetPauseT: 'Reset statistik saat jeda',
+        swResetPauseS: 'reset_batt_stats_on_pause · bersihkan grafik di batas jeda',
+        swResetUnplugT: 'Reset statistik saat dicabut',
+        swResetUnplugS: 'reset_batt_stats_on_unplug · bersihkan grafik saat kabel dicabut',
+        swWorkaroundT: 'Workaround status baterai',
+        swWorkaroundS: 'batt_status_workaround · perbaiki deteksi status cas',
+        swCapMaskT: 'Samarkan % baterai (capacity_mask)',
+        swCapMaskS: 'Android menampilkan batas (mis. 80%) sebagai 100%',
+        saveAdvBtn: 'Simpan Opsi Lanjutan',
+        daemonCtrlTitle: 'Kontrol Daemon ACC',
+        btnDaemonRestart: '↻ Mulai / Restart accd', btnDaemonStop: '⏹ Hentikan accd',
+        diagTitle: 'Diagnostik Teknis',
+        dVerLbl: 'Versi ACC', dDaemonLbl: 'Daemon', dChgLbl: 'Charger',
+        rawCfgSummary: '▸ Lihat konfigurasi lengkap (acc -s)',
+        tagApply: 'Terapkan', tagActivate: 'Aktifkan', tagActive: 'Aktif',
+        stCharging: 'Mengisi', stDischarging: 'Menguras', stFull: 'Penuh', stPaused: 'Dijeda',
+        profTripShort: 'Perjalanan (1x)', profDailyShort: 'Harian (80%)', profSlowShort: 'Lambat (1500mA)',
+        profCustom: 'Kustom ({pc}%/{rc}%)',
+        limTrip: 'Batas: 100% (1x)', limPair: 'Batas: {pc}%/{rc}%', offVal: 'Off: {sc}%', offNone: 'Off: Mati',
+        daemonActiveLine: 'Daemon aktif · Suhu {ct}/{mt}/{rt}°C · Off {off}',
+        daemonStopped: 'Daemon berhenti',
+        warnShutdownNow: 'Perhatian: baterai saat ini {lvl}% (menguras). Menyimpan {sc}% akan mematikan HP sekarang!',
+        toastApplying: 'Menerapkan...', toastDailyOk: 'Profil Harian (80%) diterapkan!',
+        toastSlowOk: 'Profil Cas Lambat (1500mA) diterapkan!',
+        toastOnceOk: 'Cas sekali sampai {cap}% aktif! Kembali normal saat dicabut.',
+        toastPaused: 'Pengisian dijeda!', toastResumed: 'Pengisian dilanjutkan!',
+        toastDaemonRestart: 'Daemon ACC di-restart!', toastDaemonStop: 'Daemon ACC dihentikan!',
+        toastTuningSaved: 'Tersimpan: {pc}%/{rc}% | Off {off} | {ct}/{mt}/{rt}/{st}°C',
+        toastAdvSaved: 'Opsi lanjutan tersimpan!',
+        errRcPc: 'Lanjut cas harus lebih kecil dari Jeda cas.',
+        errTemps: 'Suhu tidak valid: Lanjut < Maks < Mati Panas.',
+        errScRc: 'Mati otomatis harus lebih kecil dari Lanjut cas.',
+        errPrefix: 'Galat: ',
+        openStatusViewer: '📊 Lihat status lengkap (acc -i) ▸',
+        statusViewerTitle: 'Penampil Status (acc -i)',
+        rawInfoSummary: '▸ Output mentah (acc -i)',
+        btnRefreshInfo: '↻ Segarkan acc -i',
+        btnCopyInfo: '📋 Salin output',
+        toastInfoUpdated: 'Status (acc -i) diperbarui!',
+        toastCopied: 'Output acc -i disalin!',
+        toastCopyErr: 'Gagal menyalin otomatis.'
+      }
+    };
+
+    const ACC = '/dev/.vr25/acc/acc';
+    const ACCD = '/dev/.vr25/acc/accd';
+    let cbSeq = 0;
+    let busy = false;
+    let liveLevel = 50;
+    let liveStatus = '';
+    let lastDaemonRaw = '';
+    let lastInfoRaw = '';
+    let currentLang = detectInitialLang();
+
+    let state = {
+      pc: 80, rc: 70, sc: 5, lastSc: 5,
+      mcc: '', mcv: '',
+      cc: 70, lastCc: 70, cdc: '1500', cch: 0, cp: 10,
+      ct: 38, mt: 42, rt: 39, st: 55,
+      trip: false,
+      allowIdle: true, prioIdle: false, offMid: true,
+      rebootResume: false, resetPause: false, resetUnplug: false,
+      battWorkaround: true, capMask: false
+    };
+
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem('acc_webui_lang');
+        if (saved && I18N[saved]) return saved;
+      } catch (_) {}
+      const nav = (navigator.language || 'pt').toLowerCase().slice(0, 2);
+      return I18N[nav] ? nav : 'pt';
+    }
+
+    function t(key, vars) {
+      const dict = I18N[currentLang] || I18N.pt;
+      let str = dict[key] !== undefined ? dict[key] : (I18N.pt[key] || key);
+      if (vars) {
+        Object.keys(vars).forEach(k => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+        });
+      }
+      return str;
+    }
+
+    function applyStaticTranslations() {
+      const dict = I18N[currentLang] || I18N.pt;
+      document.documentElement.lang = dict.htmlLang || currentLang;
+      document.title = dict.appTitle;
+      document.getElementById('langSelect').value = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      try { localStorage.setItem('acc_webui_lang', lang); } catch (_) {}
+      applyStaticTranslations();
+      renderDynamicTexts();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+    }
+
+    function openStatusViewer() {
+      switchTab('advanced');
+      const card = document.getElementById('statusViewerCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderAccInfoViewer(infoTxt) {
+      const cleaned = (infoTxt || '').trim();
+      lastInfoRaw = cleaned;
+      document.getElementById('rawInfo').textContent = cleaned || '--';
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('statusTimeBadge').textContent = `${hh}:${mm}:${ss}`;
+
+      const kvBox = document.getElementById('accInfoKv');
+      kvBox.innerHTML = '';
+      cleaned.split(/\r?\n/).forEach(line => {
+        const m = line.trim().match(/^(\S+)\s+(.+)$/);
+        if (!m) return;
+        const row = document.createElement('div');
+        row.className = 'kv-item';
+        const kSpan = document.createElement('span');
+        kSpan.textContent = m[1];
+        const vSpan = document.createElement('span');
+        const val = m[2].trim();
+        if (m[1].endsWith('/online')) {
+          vSpan.textContent = val === '1' ? '● ON (1)' : '○ OFF (0)';
+          vSpan.style.color = val === '1' ? '#86efac' : '#64748b';
+        } else {
+          vSpan.textContent = val;
+        }
+        row.appendChild(kSpan);
+        row.appendChild(vSpan);
+        kvBox.appendChild(row);
+      });
+    }
+
+    async function refreshAccInfo() {
+      const res = await ksuExec(`${ACC} -i 2>/dev/null`);
+      if (res.errno === 0 && res.stdout) {
+        renderAccInfoViewer(res.stdout);
+        showToast(t('toastInfoUpdated'));
+      } else {
+        showToast(t('errPrefix') + (res.stderr || res.errno));
+      }
+    }
+
+    async function copyAccInfo() {
+      const text = lastInfoRaw || '';
+      if (!text) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(t('toastCopied'));
+          return;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? t('toastCopied') : t('toastCopyErr'));
+      } catch (_) {
+        showToast(t('toastCopyErr'));
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      try { if (typeof ksu !== 'undefined' && ksu && typeof ksu.toast === 'function') ksu.toast(msg); } catch (_) {}
+    }
+
+    function ksuExec(cmd) {
+      return new Promise((resolve) => {
+        if (typeof ksu === 'undefined' || !ksu || typeof ksu.exec !== 'function') {
+          resolve({ errno: 1, stdout: '', stderr: 'Bridge ksu.exec unavailable' });
+          return;
+        }
+        const cbName = `acc_cb_${Date.now()}_${cbSeq++}`;
+        let done = false;
+        const finish = (errno, stdout, stderr) => {
+          if (done) return;
+          done = true;
+          try { delete window[cbName]; } catch (_) {}
+          resolve({ errno: Number(errno) || 0, stdout: String(stdout || ''), stderr: String(stderr || '') });
+        };
+        window[cbName] = finish;
+        try {
+          ksu.exec(cmd, '{}', cbName);
+        } catch (_) {
+          try {
+            ksu.exec(cmd, '{}', finish);
+          } catch (e2) {
+            finish(1, '', String(e2));
+          }
+        }
+        setTimeout(() => finish(124, '', 'Timeout'), 12000);
+      });
+    }
+
+    function parseKV(text) {
+      const map = {};
+      text.split(/\r?\n/).forEach(line => {
+        const idx = line.indexOf('=');
+        if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+      });
+      return map;
+    }
+
+    function parseInfo(text) {
+      const map = {};
+      text.split(/\r?\n/).forEach(line => {
+        const m = line.trim().match(/^(\S+)\s+(.+)$/);
+        if (m) map[m[1]] = m[2].trim();
+      });
+      return map;
+    }
+
+    function syncSliders(changed) {
+      let pc = parseInt(document.getElementById('inPc').value, 10);
+      let rc = parseInt(document.getElementById('inRc').value, 10);
+      if (changed === 'pc' && rc >= pc - 1) {
+        rc = Math.max(40, pc - 2);
+        document.getElementById('inRc').value = rc;
+      } else if (changed === 'rc' && rc >= pc - 1) {
+        pc = Math.min(95, rc + 2);
+        document.getElementById('inPc').value = pc;
+      }
+      state.pc = pc;
+      state.rc = rc;
+      document.getElementById('vPc').textContent = pc + '%';
+      document.getElementById('vRc').textContent = rc + '%';
+    }
+
+    function renderShutdownUI() {
+      const enabled = state.sc >= 1;
+      document.getElementById('chkShutdown').checked = enabled;
+      document.getElementById('inSc').disabled = !enabled;
+      document.getElementById('inSc').value = enabled ? Math.min(30, Math.max(1, state.sc)) : Math.min(30, Math.max(1, state.lastSc || 5));
+      document.getElementById('vSc').textContent = enabled ? `${state.sc}%` : t('disabled');
+
+      document.querySelectorAll('#scChips .chip').forEach(btn => {
+        const v = parseInt(btn.dataset.val, 10);
+        const match = enabled ? v === state.sc : v === 0;
+        btn.classList.toggle('selected', match);
+        btn.classList.toggle('rose', match && v > 0);
+      });
+
+      const warnEl = document.getElementById('shutdownWarn');
+      if (enabled && liveStatus === 'Discharging' && state.sc >= liveLevel) {
+        warnEl.textContent = t('warnShutdownNow', { lvl: liveLevel, sc: state.sc });
+        warnEl.classList.add('show');
+      } else {
+        warnEl.classList.remove('show');
+      }
+    }
+
+    function toggleShutdown() {
+      const on = document.getElementById('chkShutdown').checked;
+      state.sc = on ? Math.max(1, state.lastSc || 5) : 0;
+      renderShutdownUI();
+    }
+
+    function syncShutdown(val) {
+      const v = Math.min(30, Math.max(1, parseInt(val, 10) || 5));
+      state.sc = v;
+      state.lastSc = v;
+      renderShutdownUI();
+    }
+
+    function pickShutdownChip(v) {
+      if (v <= 0) state.sc = 0;
+      else { state.sc = v; state.lastSc = v; }
+      renderShutdownUI();
+    }
+
+    function selectChipGroup(containerId, val, labelId, suffix, emptyKey) {
+      document.getElementById(labelId).textContent = val ? `${val} ${suffix}` : t(emptyKey);
+      document.querySelectorAll(`#${containerId} .chip`).forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.val === val);
+      });
+    }
+
+    function selectMcc(val) {
+      state.mcc = val;
+      selectChipGroup('mccChips', val, 'vMcc', 'mA', 'unlimited');
+    }
+
+    function selectMcv(val) {
+      state.mcv = val;
+      selectChipGroup('mcvChips', val, 'vMcv', 'mV', 'unlimited');
+    }
+
+    function selectCdc(val) {
+      state.cdc = val;
+      selectChipGroup('cdcChips', val, 'vCdc', 'mA', 'off');
+    }
+
+    function renderCooldownUI() {
+      const enabled = state.cc <= 95;
+      document.getElementById('chkCooldown').checked = enabled;
+      document.getElementById('cooldownControls').style.opacity = enabled ? '1' : '0.45';
+      document.getElementById('inCc').disabled = !enabled;
+      const showCc = enabled ? Math.min(90, Math.max(50, state.cc)) : Math.min(90, Math.max(50, state.lastCc || 70));
+      document.getElementById('inCc').value = showCc;
+      document.getElementById('vCc').textContent = enabled ? `${state.cc}%` : t('disabled');
+      selectChipGroup('cdcChips', state.cdc, 'vCdc', 'mA', 'off');
+      document.getElementById('vCch').textContent = `${state.cch}s`;
+      document.getElementById('vCp').textContent = `${state.cp}s`;
+    }
+
+    function toggleCooldown() {
+      const on = document.getElementById('chkCooldown').checked;
+      state.cc = on ? Math.min(90, Math.max(50, state.lastCc || 70)) : 101;
+      renderCooldownUI();
+    }
+
+    function syncCooldownCap(val) {
+      const v = Math.min(90, Math.max(50, parseInt(val, 10) || 70));
+      state.cc = v;
+      state.lastCc = v;
+      renderCooldownUI();
+    }
+
+    function stepCycle(key, delta) {
+      const hi = key === 'cch' ? 120 : 60;
+      state[key] = Math.min(hi, Math.max(0, state[key] + delta));
+      renderCooldownUI();
+    }
+
+    function stepTemp(key, delta) {
+      const limits = { ct: [34, 44], mt: [38, 48], rt: [35, 45], st: [48, 65] };
+      const [lo, hi] = limits[key];
+      state[key] = Math.min(hi, Math.max(lo, state[key] + delta));
+      if (state.rt >= state.mt) state.rt = state.mt - 1;
+      if (state.ct > state.mt) state.ct = state.mt;
+      if (state.st <= state.mt) state.st = state.mt + 2;
+      renderTemp();
+    }
+
+    function renderTemp() {
+      document.getElementById('vCt').textContent = state.ct + '°C';
+      document.getElementById('vMt').textContent = state.mt + '°C';
+      document.getElementById('vRt').textContent = state.rt + '°C';
+      document.getElementById('vSt').textContent = state.st + '°C';
+    }
+
+    function setActiveButtons(profileKey) {
+      const map = {
+        daily: ['btnDaily', 'tagDaily', t('tagApply')],
+        slow: ['btnSlow', 'tagSlow', t('tagApply')],
+        trip: ['btnTrip', 'tagTrip', t('tagActivate')]
+      };
+      Object.entries(map).forEach(([k, [btnId, tagId, defTxt]]) => {
+        const isOn = k === profileKey;
+        document.getElementById(btnId).classList.toggle('active', isOn);
+        document.getElementById(tagId).textContent = isOn ? t('tagActive') : defTxt;
+      });
+    }
+
+    function renderDynamicTexts() {
+      const statusEl = document.getElementById('batStatus');
+      const stMap = {
+        Charging: t('stCharging'),
+        Discharging: t('stDischarging'),
+        Full: t('stFull'),
+        'Not charging': t('stPaused')
+      };
+      statusEl.textContent = stMap[liveStatus] || liveStatus || '--';
+      statusEl.className = 'badge ' + (liveStatus === 'Charging' ? 'green' : liveStatus === 'Full' ? 'cyan' : '');
+
+      document.getElementById('batLimitBadge').textContent = state.trip
+        ? t('limTrip')
+        : t('limPair', { pc: state.pc, rc: state.rc });
+
+      document.getElementById('batShutdownBadge').textContent = state.sc >= 1
+        ? t('offVal', { sc: state.sc })
+        : t('offNone');
+
+      let profKey = 'custom';
+      let profLabel = t('profCustom', { pc: state.pc, rc: state.rc });
+      if (state.trip) {
+        profKey = 'trip'; profLabel = t('profTripShort');
+      } else if (state.pc === 80 && state.rc === 70 && state.mcc === '') {
+        profKey = 'daily'; profLabel = t('profDailyShort');
+      } else if (state.pc === 80 && state.rc === 70 && state.mcc === '1500') {
+        profKey = 'slow'; profLabel = t('profSlowShort');
+      }
+      const badge = document.getElementById('activeProfileBadge');
+      badge.textContent = profLabel;
+      badge.className = 'badge ' + (profKey === 'trip' ? 'amber' : 'green');
+      setActiveButtons(profKey);
+
+      const dOk = /is running/i.test(lastDaemonRaw);
+      document.getElementById('daemonLine').textContent = dOk
+        ? t('daemonActiveLine', {
+            ct: state.ct, mt: state.mt, rt: state.rt,
+            off: state.sc >= 1 ? `${state.sc}%` : t('off')
+          })
+        : (lastDaemonRaw || t('daemonStopped'));
+
+      renderShutdownUI();
+      selectMcc(state.mcc);
+      selectMcv(state.mcv);
+      renderCooldownUI();
+      renderTemp();
+    }
+
+    async function loadStatus() {
+      const cmd = `
+        printf "===INFO===\\n"
+        ${ACC} -i 2>/dev/null
+        printf "===CFG===\\n"
+        ${ACC} -s 2>/dev/null | cat
+        printf "===META===\\n"
+        printf "daemon=%s\\n" "$(${ACC} -D 2>/dev/null | tr -d '\\n')"
+        if ps -ef | grep -q '[.]acc-f-config'; then echo "trip=1"; else echo "trip=0"; fi
+      `;
+      const res = await ksuExec(cmd);
+      if (res.errno !== 0 && !res.stdout) {
+        document.getElementById('daemonLine').textContent = t('errPrefix') + (res.stderr || 'ACC');
+        return;
+      }
+
+      const partsInfo = res.stdout.split('===INFO===')[1] || '';
+      const infoTxt = partsInfo.split('===CFG===')[0] || '';
+      const restCfg = partsInfo.split('===CFG===')[1] || '';
+      const cfgTxt = restCfg.split('===META===')[0] || '';
+      const metaTxt = restCfg.split('===META===')[1] || '';
+
+      const info = parseInfo(infoTxt);
+      const cfg = parseKV(cfgTxt);
+      const meta = parseKV(metaTxt);
+
+      liveLevel = parseInt((info.level || '0').replace(/\D/g, ''), 10) || 0;
+      liveStatus = info.status || '';
+      lastDaemonRaw = meta.daemon || '';
+
+      document.getElementById('batLevel').innerHTML = `${liveLevel}<span>%</span>`;
+      document.getElementById('barFill').style.width = `${Math.min(100, Math.max(0, liveLevel))}%`;
+
+      const tempStr = info.temp || '--';
+      const tempNum = parseFloat(tempStr) || 0;
+      const mTemp = document.getElementById('mTemp');
+      mTemp.textContent = tempStr;
+      mTemp.style.color = tempNum >= 42 ? '#fda4af' : tempNum >= 38 ? '#fcd34d' : '#86efac';
+
+      document.getElementById('mCur').textContent = info.current_now || '--';
+      document.getElementById('mVol').textContent = info.voltage_now || '--';
+      document.getElementById('mPwr').textContent = info.power_now || '--';
+
+      const pc = parseInt(cfg.pause_capacity, 10) || 80;
+      const rc = parseInt(cfg.resume_capacity, 10) || 70;
+      const scRaw = cfg.shutdown_capacity !== undefined && cfg.shutdown_capacity !== '' ? parseInt(cfg.shutdown_capacity, 10) : 0;
+      const sc = isNaN(scRaw) ? 0 : Math.max(0, scRaw);
+      const mcc = cfg.max_charging_current || '';
+      const mcv = cfg.max_charging_voltage || '';
+      const ccRaw = parseInt(cfg.cooldown_capacity, 10);
+      const cc = isNaN(ccRaw) ? 101 : ccRaw;
+      const cdc = cfg.cooldown_current || '';
+      const cch = parseInt(cfg.cooldown_charge, 10) || 0;
+      const cp = parseInt(cfg.cooldown_pause, 10) || 0;
+      const ct = parseInt(cfg.cooldown_temp, 10) || 38;
+      const mt = parseInt(cfg.max_temp, 10) || 42;
+      const rt = parseInt(cfg.resume_temp, 10) || 39;
+      const st = parseInt(cfg.shutdown_temp, 10) || 55;
+      const isTrip = meta.trip === '1';
+
+      state = {
+        pc, rc, sc, lastSc: sc > 0 ? sc : (state.lastSc || 5),
+        mcc, mcv,
+        cc, lastCc: cc <= 95 ? cc : (state.lastCc || 70), cdc, cch, cp,
+        ct, mt, rt, st,
+        trip: isTrip,
+        allowIdle: cfg.allow_idle_above_pcap === 'true',
+        prioIdle: cfg.prioritize_batt_idle_mode === 'true',
+        offMid: cfg.off_mid === 'true',
+        rebootResume: cfg.reboot_resume === 'true',
+        resetPause: cfg.reset_batt_stats_on_pause === 'true',
+        resetUnplug: cfg.reset_batt_stats_on_unplug === 'true',
+        battWorkaround: cfg.batt_status_workaround === 'true',
+        capMask: cfg.capacity_mask === 'true'
+      };
+
+      document.getElementById('barLimit').style.left = `${Math.min(100, isTrip ? 100 : pc)}%`;
+      const barShut = document.getElementById('barShutdown');
+      if (sc >= 1) {
+        barShut.style.display = 'block';
+        barShut.style.left = `${Math.min(50, sc)}%`;
+      } else {
+        barShut.style.display = 'none';
+      }
+
+      document.getElementById('inPc').value = Math.min(95, Math.max(50, pc));
+      document.getElementById('inRc').value = Math.min(90, Math.max(40, rc));
+      document.getElementById('vPc').textContent = pc + '%';
+      document.getElementById('vRc').textContent = rc + '%';
+
+      document.getElementById('swAllowIdle').checked = state.allowIdle;
+      document.getElementById('swPrioIdle').checked = state.prioIdle;
+      document.getElementById('swOffMid').checked = state.offMid;
+      document.getElementById('swRebootResume').checked = state.rebootResume;
+      document.getElementById('swResetPause').checked = state.resetPause;
+      document.getElementById('swResetUnplug').checked = state.resetUnplug;
+      document.getElementById('swBattWorkaround').checked = state.battWorkaround;
+      document.getElementById('swCapMask').checked = state.capMask;
+
+      document.getElementById('dVer').textContent = cfg.acc_version || '--';
+      document.getElementById('dDaemon').textContent = lastDaemonRaw || '--';
+      document.getElementById('dChgType').textContent = info.charge_type || '--';
+      document.getElementById('dSwitch').textContent = (cfg.charging_switch || '--').replace(/^"|"$/g, '');
+      document.getElementById('rawCfg').textContent = cfgTxt.trim() || '--';
+      renderAccInfoViewer(infoTxt);
+
+      renderDynamicTexts();
+    }
+
+    async function runAccCommand(cmd, okMsg) {
+      if (busy) return;
+      busy = true;
+      ['applyTuningBtn', 'applyAdvBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = true;
+      });
+      showToast(t('toastApplying'));
+      const res = await ksuExec(cmd);
+      busy = false;
+      ['applyTuningBtn', 'applyAdvBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = false;
+      });
+      if (res.errno === 0) showToast(okMsg);
+      else showToast(t('errPrefix') + (res.stderr || res.stdout || res.errno));
+      setTimeout(loadStatus, 650);
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'daily') {
+        runAccCommand(
+          `${ACC} -s pc=80 rc=70 mcc=- cc=70 cdc=1500 cch=0 cp=10 cooldown_temp=38 max_temp=42 resume_temp=39 && ${ACCD}`,
+          t('toastDailyOk')
+        );
+      } else if (mode === 'slow') {
+        runAccCommand(
+          `${ACC} -s pc=80 rc=70 mcc=1500 cc=70 cdc=1500 cch=0 cp=10 cooldown_temp=38 max_temp=42 resume_temp=39 && ${ACCD}`,
+          t('toastSlowOk')
+        );
+      } else if (mode === 'trip') {
+        chargeOnce(100);
+      }
+    }
+
+    function chargeOnce(pct) {
+      const cap = Math.min(100, Math.max(80, parseInt(pct, 10) || 100));
+      runAccCommand(`${ACC} -f ${cap} -a`, t('toastOnceOk', { cap }));
+    }
+
+    function quickAction(act) {
+      if (act === 'pause') runAccCommand(`${ACC} -d`, t('toastPaused'));
+      else if (act === 'resume') runAccCommand(`${ACC} -e`, t('toastResumed'));
+    }
+
+    function daemonAction(act) {
+      if (act === 'restart') runAccCommand(`${ACC} -D restart`, t('toastDaemonRestart'));
+      else if (act === 'stop') runAccCommand(`${ACC} -D stop`, t('toastDaemonStop'));
+    }
+
+    function applyTuning() {
+      const pc = parseInt(state.pc, 10);
+      const rc = parseInt(state.rc, 10);
+      const sc = Math.min(30, Math.max(0, parseInt(state.sc, 10) || 0));
+      const ct = parseInt(state.ct, 10);
+      const mt = parseInt(state.mt, 10);
+      const rt = parseInt(state.rt, 10);
+      const st = parseInt(state.st, 10);
+      const cc = state.cc <= 95 ? parseInt(state.cc, 10) : 101;
+      const cch = Math.max(0, parseInt(state.cch, 10) || 0);
+      const cp = Math.max(0, parseInt(state.cp, 10) || 0);
+      const mccArg = state.mcc ? `mcc=${parseInt(state.mcc, 10)}` : 'mcc=-';
+      const mcvArg = state.mcv ? `mcv=${parseInt(state.mcv, 10)}` : 'mcv=-';
+      const cdcArg = state.cdc ? `cdc=${parseInt(state.cdc, 10)}` : 'cdc=-';
+
+      if (!(rc < pc)) { showToast(t('errRcPc')); return; }
+      if (!(rt < mt) || !(mt < st)) { showToast(t('errTemps')); return; }
+      if (sc >= rc) { showToast(t('errScRc')); return; }
+
+      const cmd = `${ACC} -s pc=${pc} rc=${rc} sc=${sc} ${mccArg} ${mcvArg} cc=${cc} ${cdcArg} cch=${cch} cp=${cp} cooldown_temp=${ct} max_temp=${mt} resume_temp=${rt} shutdown_temp=${st} && ${ACCD}`;
+      runAccCommand(cmd, t('toastTuningSaved', {
+        pc, rc, off: sc > 0 ? `${sc}%` : t('off'), ct, mt, rt, st
+      }));
+    }
+
+    function applyAdvanced() {
+      const b = id => document.getElementById(id).checked ? 'true' : 'false';
+      const cmd = [
+        `allow_idle_above_pcap=${b('swAllowIdle')}`,
+        `prioritize_batt_idle_mode=${b('swPrioIdle')}`,
+        `off_mid=${b('swOffMid')}`,
+        `reboot_resume=${b('swRebootResume')}`,
+        `reset_batt_stats_on_pause=${b('swResetPause')}`,
+        `reset_batt_stats_on_unplug=${b('swResetUnplug')}`,
+        `batt_status_workaround=${b('swBattWorkaround')}`,
+        `capacity_mask=${b('swCapMask')}`
+      ].join(' ');
+      runAccCommand(`${ACC} -s ${cmd} && ${ACCD}`, t('toastAdvSaved'));
+    }
+
+    applyStaticTranslations();
+    document.getElementById('daemonLine').textContent = t('loading');
+    loadStatus();
+    setInterval(loadStatus, 10000);
+  </script>
+</body>
+</html>
