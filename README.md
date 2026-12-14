@@ -78,7 +78,7 @@ Switch languages directly from the header dropdown (saved automatically in `loca
 
 ## Installation
 
-1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases) page (`ACC-Visual-Control-WebUI-v2.2.zip`).
+1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases) page (`ACC-Visual-Control-WebUI-v2.3.zip`).
 2. Flash the ZIP in your root manager's **Modules** tab:
    - **KernelSU / KernelSU Next / APatch**: open the **WebUI** directly from the module card (no reboot required to use WebUI once extracted, or reboot if your manager requires it).
    - **Magisk**: flash normally in Magisk Modules, then open the WebUI using **KsuWebUI Standalone** or **MMRL**.

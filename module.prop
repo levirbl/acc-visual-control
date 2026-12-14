@@ -1,7 +1,7 @@
 id=acc_profiles_webui
 name=ACC Visual Control (WebUI)
-version=v2.2
-versionCode=4
+version=v2.3
+versionCode=5
 author=levirbl
 description=Multi-language Visual WebUI for ACC (PT/EN/ES/RU/ZH/ID): 1-tap profiles, live acc -i status viewer, auto battery shutdown, charge/current/voltage limits, cooldown, thermal protection & idle mode. Works on Magisk, KernelSU & KernelSU Next (no system mods).
 updateJson=https://raw.githubusercontent.com/levirbl/acc-visual-control/main/update.json

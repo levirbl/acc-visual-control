@@ -2,6 +2,16 @@
 
 All notable changes to **ACC Visual Control (WebUI)** are documented in this file.
 
+## [v2.3] - 2026-12-14
+### Fixed
+- **Settings & Advanced auto-refresh overwrite**: separated live telemetry polling (every 10s) from editable form state (`savedState` vs. draft `state`) with dirty-state tracking (`tuningDirty` / `advDirty`), preventing unsaved changes in `Max voltage`, `Max current`, `Auto battery shutdown`, sliders, cooldown, thermal steppers, and Advanced switches from snapping back before tapping Save.
+- **`max_charging_voltage` (`mcv`) clamping to `3700 mV` / stalled charging**: replaced `mcv=-`, `mcc=-`, and `cdc=-` with clean empty assignments (`mcv=`, `mcc=`, `cdc=`) and added strict numeric sanitization (`cleanNum()`), preventing ACC from writing literal `(-)` into `config.txt` or clamping `mcv` to `3700 mV` (which caused charging to stall in `idle` around 70–72%).
+- **1-Tap Presets (`Daily` / `Slow / Night`)**: now also clear any leftover `mcv=` limit so overnight slow charging reliably reaches the configured `pause_capacity`.
+
+### Improved
+- Added localized **Unsaved** (`Não salvo` / `Unsaved` / `Sin guardar` / `Не сохранено` / `未保存` / `Belum disimpan`) indicators and highlighted Save buttons whenever Settings or Advanced options have pending edits.
+- Manual `↻` refresh cleanly discards unsaved drafts and re-syncs from ACC; `ksu.exec` command timeout increased to 20s for slower devices.
+
 ## [v2.2] - 2026-12-13
 ### Added
 - **Live Status Viewer (`acc -i`)**: dedicated card in the **Advanced** tab displaying parsed key-value telemetry (including visual `● ON (1)` / `○ OFF (0)` indicators for charger and gauge online paths), timestamped refresh, raw `acc -i` output box, manual refresh button, and 1-tap clipboard copy.
