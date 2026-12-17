@@ -2,7 +2,7 @@
 SKIPUNZIP=0
 
 ui_print "========================================"
-ui_print "  ACC Visual Control (WebUI) v2.3"
+ui_print "  ACC Visual Control (WebUI) v2.4"
 ui_print "  PT / EN / ES / RU / ZH / ID"
 ui_print "========================================"
 
@@ -16,7 +16,7 @@ else
   ui_print "  KsuWebUI Standalone or MMRL."
 fi
 
-if [ -d "/data/adb/modules/acc" ] || [ -x "/dev/.vr25/acc/acc" ]; then
+if [ -d "/data/adb/modules/acc" ] || [ -x "/dev/.vr25/acc/acc" ] || [ -x "/data/adb/vr25/acc/acc.sh" ]; then
   ui_print "- ACC (VR25) detected!"
 else
   ui_print "! Notice: ACC (VR25) module not detected."

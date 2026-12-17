@@ -2,6 +2,26 @@
 
 All notable changes to **ACC Visual Control (WebUI)** are documented in this file.
 
+## [v2.4] - 2026-12-17
+### Fixed
+- **Cooldown `cch=0 cp=10` loop / charger flapping at `cooldown_temp`**: presets and continuous cooldown now pass clean empty `cch= cp=` assignments (and disabling Cooldown clears `cc=101 cdc= cch= cp=`), preventing `accd` from looping `disable_charging` (10s) / `enable_charging` (0s) when `cooldownCurrent` is empty or spiking current every 10s when `cdc` is set.
+- **Dangerous/incorrect `reboot_resume` and `off_mid` labels (all 6 languages)**: corrected `reboot_resume` with a clear danger warning (it automatically reboots the phone after 60s at `resume_capacity` for broken switches) and fixed `off_mid` to accurately describe keeping charging paused after a reboot/`accd` restart when between `resume_capacity` and `pause_capacity`.
+- **One-time charge (`acc -f <cap> -a`) accuracy & unplugged guard**: now reads the real target `pause_capacity` from `/dev/.vr25/acc/.acc-f-config` (accurately displaying `85%`, `90%`, `95%`, or `100% (1x)` on the badge, bar marker, and active button) and warns if tapped while unplugged (where `-a` immediately auto-cancels).
+- **Language-independent daemon detection**: checks the actual `acc -D` exit code (`0` = running) instead of matching English `"is running"`, fixing false "daemon stopped" detection when ACC is set to non-English languages.
+- **Thermal validation & steppers**: aligned with ACC's internal `mt - rt <= 10` rule, expanded `mt` ceiling to `50°C`, and fixed `stepTemp('st', -1)` jumping upward when `st === mt + 1`.
+- **Polling race conditions & background battery savings**: added request sequence tracking (`loadSeq`) + pending refresh queue so `↻` manual refresh and post-save hydrations are never dropped, plus `document.hidden` / `visibilitychange` pausing.
+- **Multiple edge cases**: exact active profile matching (including cooldown & temps), `.mcc-read` unplugged guard before applying `mcc`, disabling all inner Cooldown controls when off + `cc < pc` validation, localized `Idle (Bypass)` battery status badge, `Automatic` label when `charging_switch=""`, dynamic temperature colors (`ct`/`mt`), `parseFloat` battery level parsing, avoiding unnecessary `accd` restarts on normal saves, `clearTimeout` cleanup in `ksuExec`, millivolt limit warning, `pbim=no` preservation, and `/data/adb/vr25/acc/acc.sh` fallback in both WebUI and `customize.sh`.
+
+### Added
+- **Custom User Profiles**: save, apply, and delete persistent profiles in `/data/adb/vr25/acc-data/webui-profiles.json` (plus 1-tap **Gamer Bypass 60%** template).
+- **Real-time Power (W) & Temperature (°C) SVG Sparkline**: zero-dependency live chart inside the Home battery card.
+- **Battery Health Card**: kernel `charge_full / charge_full_design` health %, `cycle_count`, and on-demand ACC health estimator (`acc -H <mAh>`).
+- **Charging Switch Selector & Tester**: lists verified switches from `working-switches.log` with `[Idle]` / `[Discharge]` badges, supports Automatic or fixed (`--`) mode, and launches background `acc -t` testing with live progress monitoring.
+- **Visual `idle_apps` Bypass Manager**: searchable third-party package picker (`pm list packages -3`) with 1-tap chip add/remove to pause charging in Battery Idle while playing games or running heavy apps on power.
+- **Timed Pause / Resume Overrides (`30m` / `1h`) & Daemon-Stopped Banner**: detached `setsid` timers that automatically restore `accd` when finished (with active timer banner & 1-tap cancel), plus a prominent warning banner whenever `accd` is stopped.
+- **Visual Night Scheduler (`at HH:MM`)**: configure slow night charging start/end times and current using ACC's native scheduler in `config.txt` without touching other custom user scripts.
+- **ACC Log Viewer & Full Diagnostics Export**: inspect the latest `accd.log` / `acc.log` lines directly in Advanced and copy or save a complete diagnostics bundle to `Downloads/acc-diagnostico.txt`.
+
 ## [v2.3] - 2026-12-14
 ### Fixed
 - **Settings & Advanced auto-refresh overwrite**: separated live telemetry polling (every 10s) from editable form state (`savedState` vs. draft `state`) with dirty-state tracking (`tuningDirty` / `advDirty`), preventing unsaved changes in `Max voltage`, `Max current`, `Auto battery shutdown`, sliders, cooldown, thermal steppers, and Advanced switches from snapping back before tapping Save.
