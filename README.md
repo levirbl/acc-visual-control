@@ -1,8 +1,45 @@
+<div align="center">
+
 # ACC Visual Control (WebUI)
 
-A lightweight, **multi-language**, **100% offline** Visual WebUI module for **VR25's Advanced Charging Controller (ACC)** — compatible with **KernelSU Next**, **KernelSU**, **Magisk**, and **APatch**.
+**A lightweight, multi-language, 100% offline Visual WebUI / GUI module for [VR25's Advanced Charging Controller (ACC)](https://github.com/VR-25/acc)** — a modern, zero-APK alternative to AccA for **KernelSU Next**, **KernelSU**, **Magisk**, **APatch**, and **MMRL**.
+
+[![Latest Release](https://img.shields.io/github/v/release/levirbl/acc-visual-control?style=flat-square&color=3b82f6)](https://github.com/levirbl/acc-visual-control/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/levirbl/acc-visual-control/total?style=flat-square&color=10b981)](https://github.com/levirbl/acc-visual-control/releases)
+[![License: MIT](https://img.shields.io/github/license/levirbl/acc-visual-control?style=flat-square&color=6366f1)](LICENSE)
+[![Root Managers](https://img.shields.io/badge/Root-KSU%20Next%20%7C%20KernelSU%20%7C%20Magisk%20%7C%20APatch-0ea5e9?style=flat-square)](https://github.com/levirbl/acc-visual-control/releases/latest)
+[![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20PT%20%7C%20ES%20%7C%20RU%20%7C%20ZH%20%7C%20ID-8b5cf6?style=flat-square)](#context--why-this-exists)
+[![Play Integrity Safe](https://img.shields.io/badge/Play%20Integrity-Zero%20%2Fsystem%20Mods-22c55e?style=flat-square)](#context--why-this-exists)
+
+</div>
 
 > **Zero system modifications:** this module contains **only** `webroot/index.html` and standard module metadata. There are **no** `system/` overlays, **no** Zygisk libraries, **no** boot scripts, and **no** background daemons — keeping Play Integrity and banking apps completely untouched.
+
+---
+
+## Screenshots
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/home.jpg" alt="ACC Visual Control - Home Tab" width="260" /><br />
+      <b>Home</b><br />
+      <sub>Live telemetry, SVG sparkline & 1-tap profiles</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/settings.jpg" alt="ACC Visual Control - Settings Tab" width="260" /><br />
+      <b>Settings</b><br />
+      <sub>Charge limits, auto-shutdown & mcc/mcv</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/advanced.jpg" alt="ACC Visual Control - Advanced Tab" width="260" /><br />
+      <b>Advanced</b><br />
+      <sub>Battery health, switch tester & idle_apps</sub>
+    </td>
+  </tr>
+</table>
+</div>
 
 ---
 
@@ -12,8 +49,20 @@ A lightweight, **multi-language**, **100% offline** Visual WebUI module for **VR
 
 **ACC Visual Control** delivers a clean, modern, mobile-first WebUI directly inside your root manager:
 - **Single-file offline UI** (zero external CDNs, zero telemetry, zero trackers)
-- **Built-in live language switcher** across 6 languages (`PT`, `EN`, `ES`, `RU`, `ZH`, `ID`)
+- **Built-in live language switcher** across 6 languages (`EN`, `PT`, `ES`, `RU`, `ZH`, `ID`)
 - **Direct integration with ACC** (`/dev/.vr25/acc/acc` with `/data/adb/vr25/acc/acc.sh` fallback) via the standard `ksu.exec` WebUI bridge (compatible with KernelSU, KernelSU Next, APatch, KsuWebUI Standalone, and MMRL)
+
+### Why ACC Visual Control vs. AccA / Terminal?
+
+| Feature | ACC Visual Control (WebUI) | Legacy AccA App | ACC CLI (`acc`) |
+| --- | :---: | :---: | :---: |
+| Runs natively inside KSU / KSU Next / APatch / MMRL | **Yes** | No (separate APK) | Terminal only |
+| Uses your installed upstream `VR-25/acc` directly | **Yes (always up to date)** | Bundles older ACC builds | Yes |
+| Zero `/system` mods / Play Integrity safe | **Yes** | Extra root app | Yes |
+| Live Power (W) & Temp (°C) SVG Sparkline | **Yes (100% offline)** | No | No |
+| Visual `idle_apps` picker & Switch Tester (`acc -t`) | **Yes** | Limited / Outdated | Manual CLI |
+| Custom persistent profiles + 1-tap `1x` full charge | **Yes** | Basic | Manual CLI |
+| Live multi-language switcher (6 languages) | **Yes** | Partial | Outdated |
 
 ---
 
@@ -56,7 +105,7 @@ A lightweight, **multi-language**, **100% offline** Visual WebUI module for **VR
 
 ## Installation
 
-1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases) page (`ACC-Visual-Control-WebUI-v2.4.zip`).
+1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.4.zip`).
 2. Flash the ZIP in your root manager's **Modules** tab:
    - **KernelSU / KernelSU Next / APatch**: open the **WebUI** directly from the module card.
    - **Magisk**: flash normally in Magisk Modules, then open the WebUI using **KsuWebUI Standalone** or **MMRL**.
