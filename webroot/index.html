@@ -129,6 +129,49 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fde68a;
     }
+    .alert-banner.cyan {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+    .bypass-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(16, 185, 129, 0.06));
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .bypass-card.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(34, 197, 94, 0.16));
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    }
+    .bypass-info { min-width: 0; flex: 1; }
+    .bypass-title { font-size: 0.94rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .bypass-desc { font-size: 0.74rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .bypass-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .bypass-btn:active { transform: scale(0.96); }
+    .bypass-card.active .bypass-btn {
+      border-color: rgba(34, 197, 94, 0.65);
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
     .alert-banner .b-btn {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid currentColor;
@@ -264,6 +307,47 @@
       vertical-align: middle;
     }
     .spark-svg { width: 100%; height: 58px; display: block; }
+    .spark-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(30, 41, 59, 0.7);
+      font-size: 0.67rem;
+      color: var(--muted);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #86efac;
+      font-weight: 700;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+    }
+    .rate-pills { display: flex; align-items: center; gap: 4px; }
+    .rate-btn {
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rate-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
 
     .profile-grid { display: flex; flex-direction: column; gap: 9px; }
 
@@ -611,7 +695,7 @@
   <div class="container">
     <div class="header">
       <div class="header-left">
-        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.4</span></h1>
+        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.4.1</span></h1>
         <div class="sub" id="daemonLine">...</div>
       </div>
       <div class="header-actions">
@@ -643,6 +727,11 @@
       <div class="alert-banner info" id="timerActiveBanner">
         <span id="timerBannerText">⏱ Timer ativo</span>
         <button class="b-btn" data-i18n="btnCancelTimer" onclick="cancelTimedAction()">✕ Cancelar</button>
+      </div>
+
+      <div class="alert-banner cyan" id="bypassActiveBanner">
+        <span data-i18n="bannerBypassActive">⚡ Modo Idle / Bypass ativo — energia direto da tomada (qualquer %).</span>
+        <button class="b-btn" data-i18n="btnBypassReturn" onclick="disableBypassMode()">▶ Retornar</button>
       </div>
 
       <div class="card">
@@ -682,9 +771,26 @@
             <span id="sparkRange">--</span>
           </div>
           <svg class="spark-svg" id="sparkSvg" viewBox="0 0 300 58" preserveAspectRatio="none"></svg>
+          <div class="spark-foot">
+            <span class="live-pill"><i class="live-dot"></i><span id="liveRateLbl">LIVE · 2s</span></span>
+            <div class="rate-pills" id="ratePills">
+              <button class="rate-btn" data-ms="1000" onclick="setPollRate(1000)">1s</button>
+              <button class="rate-btn active" data-ms="2000" onclick="setPollRate(2000)">2s</button>
+              <button class="rate-btn" data-ms="5000" onclick="setPollRate(5000)">5s</button>
+              <button class="rate-btn" data-ms="10000" onclick="setPollRate(10000)">10s</button>
+            </div>
+          </div>
         </div>
 
         <button class="small-btn" style="width:100%;margin-top:10px;color:var(--cyan);" data-i18n="openStatusViewer" onclick="openStatusViewer()">📊 Ver status completo (acc -i) ▸</button>
+      </div>
+
+      <div class="bypass-card" id="bypassCard">
+        <div class="bypass-info">
+          <div class="bypass-title" data-i18n="bypassTitle">⚡ Idle / Bypass Agora</div>
+          <div class="bypass-desc" id="bypassDesc" data-i18n="bypassDescOff">Pausa a carga em Idle (0.00A) em qualquer % usando o switch [Idle] · volta ao normal ao clicar em Retornar ou desplugar.</div>
+        </div>
+        <button class="bypass-btn" id="bypassActionBtn" onclick="toggleBypassMode()">⚡ Ativar</button>
       </div>
 
       <div class="card">
@@ -1162,6 +1268,15 @@
         btnCancelTimer: '✕ Cancelar',
         timerBannerPause: '⏱ Pausa temporizada · resta ~{min} min (accd volta sozinho)',
         timerBannerResume: '⏱ Carga temporizada · resta ~{min} min (accd volta sozinho)',
+        bannerBypassActive: '⚡ Modo Idle / Bypass ativo — energia direto da tomada (0.00A).',
+        btnBypassReturn: '▶ Retornar',
+        btnBypassEnable: '⚡ Ativar',
+        bypassTitle: '⚡ Idle / Bypass Agora',
+        bypassDescOff: 'Pausa a carga em Idle (0.00A) em qualquer % com proteção contra sobrecarga térmica · volta ao normal ao Retornar ou desplugar.',
+        bypassDescOn: 'Bypass ativo agora! O celular usa energia direto do carregador sem carregar nem descarregar a bateria.',
+        toastBypassOn: '⚡ Modo Idle / Bypass ativado! Toque em Retornar (ou desplugue) para voltar ao normal.',
+        toastBypassOff: '▶ Bypass encerrado — carregamento normal e daemon ACC restaurados!',
+        toastBypassNeedPlug: 'Conecte o carregador primeiro para ativar o Modo Idle / Bypass.',
         liveBattery: 'Bateria em Tempo Real',
         mTemp: 'Temp', mCur: 'Corrente', mVol: 'Tensão', mPwr: 'Potência',
         sparkPwr: 'Potência (W)', sparkTemp: 'Temp (°C)', sparkWait: 'Coletando leituras...',
@@ -1316,6 +1431,15 @@
         btnCancelTimer: '✕ Cancel',
         timerBannerPause: '⏱ Timed pause active · ~{min} min left (accd will auto-resume)',
         timerBannerResume: '⏱ Timed charge active · ~{min} min left (accd will auto-resume)',
+        bannerBypassActive: '⚡ Idle / Bypass mode active — running directly from charger (0.00A).',
+        btnBypassReturn: '▶ Return',
+        btnBypassEnable: '⚡ Enable',
+        bypassTitle: '⚡ Instant Idle / Bypass',
+        bypassDescOff: 'Locks battery into Idle (0.00A) at any % with thermal watchdog · returns to normal on Return or unplug.',
+        bypassDescOn: 'Bypass is active! Device draws power directly from the charger without charging or draining the battery.',
+        toastBypassOn: '⚡ Idle / Bypass enabled! Tap Return (or unplug) to restore normal charging.',
+        toastBypassOff: '▶ Bypass disabled — normal charging & ACC daemon restored!',
+        toastBypassNeedPlug: 'Plug in the charger first to enable Idle / Bypass mode.',
         liveBattery: 'Live Battery',
         mTemp: 'Temp', mCur: 'Current', mVol: 'Voltage', mPwr: 'Power',
         sparkPwr: 'Power (W)', sparkTemp: 'Temp (°C)', sparkWait: 'Collecting samples...',
@@ -1470,6 +1594,15 @@
         btnCancelTimer: '✕ Cancelar',
         timerBannerPause: '⏱ Pausa temporizada · queda ~{min} min (accd volverá solo)',
         timerBannerResume: '⏱ Carga temporizada · queda ~{min} min (accd volverá solo)',
+        bannerBypassActive: '⚡ Modo Idle / Bypass activo — energía directa del cargador (0.00A).',
+        btnBypassReturn: '▶ Volver',
+        btnBypassEnable: '⚡ Activar',
+        bypassTitle: '⚡ Idle / Bypass Ahora',
+        bypassDescOff: 'Mantiene la batería en Idle (0.00A) en cualquier % con guardián térmico · vuelve al normal al pulsar Volver o desconectar.',
+        bypassDescOn: '¡Bypass activo! El teléfono usa energía directa del cargador sin cargar ni descargar la batería.',
+        toastBypassOn: '⚡ ¡Modo Idle / Bypass activado! Pulsa Volver (o desconecta) para restaurar.',
+        toastBypassOff: '▶ Bypass desactivado — carga normal y daemon ACC restaurados.',
+        toastBypassNeedPlug: 'Conecta el cargador primero para activar el Modo Idle / Bypass.',
         liveBattery: 'Batería en Tiempo Real',
         mTemp: 'Temp', mCur: 'Corriente', mVol: 'Voltaje', mPwr: 'Potencia',
         sparkPwr: 'Potencia (W)', sparkTemp: 'Temp (°C)', sparkWait: 'Recopilando lecturas...',
@@ -1624,6 +1757,15 @@
         btnCancelTimer: '✕ Отмена',
         timerBannerPause: '⏱ Таймер паузы · осталось ~{min} мин (accd включится сам)',
         timerBannerResume: '⏱ Таймер заряда · осталось ~{min} мин (accd включится сам)',
+        bannerBypassActive: '⚡ Режим Idle / Bypass активен — питание напрямую от зарядки (0.00A).',
+        btnBypassReturn: '▶ Вернуть',
+        btnBypassEnable: '⚡ Включить',
+        bypassTitle: '⚡ Мгновенный Idle / Bypass',
+        bypassDescOff: 'Удерживает Idle (0.00A) на любом % с защитой от сброса · возвращается в норму по кнопке или при отключении кабеля.',
+        bypassDescOn: 'Bypass активен! Устройство питается напрямую от зарядки без заряда и разряда батареи.',
+        toastBypassOn: '⚡ Режим Idle / Bypass включён! Нажмите «Вернуть» или отключите кабель.',
+        toastBypassOff: '▶ Bypass выключен — обычная зарядка и демон ACC восстановлены!',
+        toastBypassNeedPlug: 'Сначала подключите зарядное устройство для включения Bypass.',
         liveBattery: 'Батарея в реальном времени',
         mTemp: 'Темп', mCur: 'Ток', mVol: 'Напр.', mPwr: 'Мощн.',
         sparkPwr: 'Мощность (Вт)', sparkTemp: 'Темп (°C)', sparkWait: 'Сбор данных...',
@@ -1778,6 +1920,15 @@
         btnCancelTimer: '✕ 取消',
         timerBannerPause: '⏱ 定时暂停中 · 剩余约 {min} 分钟（结束后自动恢复 accd）',
         timerBannerResume: '⏱ 定时充电中 · 剩余约 {min} 分钟（结束后自动恢复 accd）',
+        bannerBypassActive: '⚡ 旁路供电 (Idle / Bypass) 已开启 — 充电器直供 (0.00A)。',
+        btnBypassReturn: '▶ 恢复正常',
+        btnBypassEnable: '⚡ 开启旁路',
+        bypassTitle: '⚡ 一键旁路供电 (Idle / Bypass)',
+        bypassDescOff: '任意电量立即锁定 0.00A 旁路供电并防止温控重置 · 点击恢复或拔线自动还原。',
+        bypassDescOn: '旁路供电运行中！设备直接由充电器供电，不充电也不耗电池。',
+        toastBypassOn: '⚡ 已开启旁路供电！点击「恢复正常」或拔掉数据线即可还原。',
+        toastBypassOff: '▶ 已关闭旁路供电 — 正常充电与 ACC 守护已恢复！',
+        toastBypassNeedPlug: '请先连接充电器后再开启旁路供电模式。',
         liveBattery: '实时电池状态',
         mTemp: '温度', mCur: '电流', mVol: '电压', mPwr: '功率',
         sparkPwr: '功率 (W)', sparkTemp: '温度 (°C)', sparkWait: '正在采集数据...',
@@ -1932,6 +2083,15 @@
         btnCancelTimer: '✕ Batal',
         timerBannerPause: '⏱ Jeda sementara aktif · sisa ~{min} mnt (accd otomatis aktif lagi)',
         timerBannerResume: '⏱ Cas sementara aktif · sisa ~{min} mnt (accd otomatis aktif lagi)',
+        bannerBypassActive: '⚡ Mode Idle / Bypass aktif — daya langsung dari charger (0.00A).',
+        btnBypassReturn: '▶ Kembali',
+        btnBypassEnable: '⚡ Aktifkan',
+        bypassTitle: '⚡ Idle / Bypass Instan',
+        bypassDescOff: 'Kunci baterai di Idle (0.00A) pada % berapa pun dengan penjaga otomatis · kembali normal saat Kembali atau cabut kabel.',
+        bypassDescOn: 'Bypass aktif! Perangkat memakai daya langsung dari charger tanpa mengisi atau menguras baterai.',
+        toastBypassOn: '⚡ Mode Idle / Bypass aktif! Ketuk Kembali (atau cabut kabel) untuk normal.',
+        toastBypassOff: '▶ Bypass dimatikan — pengisian normal & daemon ACC dipulihkan!',
+        toastBypassNeedPlug: 'Pasang charger terlebih dahulu untuk mengaktifkan Mode Idle / Bypass.',
         liveBattery: 'Baterai Langsung',
         mTemp: 'Suhu', mCur: 'Arus', mVol: 'Tegangan', mPwr: 'Daya',
         sparkPwr: 'Daya (W)', sparkTemp: 'Suhu (°C)', sparkWait: 'Mengumpulkan data...',
@@ -2085,15 +2245,53 @@
     const PROFILES_FILE = '/data/adb/vr25/acc-data/webui-profiles.json';
     const SWITCHES_LOG = '/data/adb/vr25/acc-data/logs/working-switches.log';
     const TIMER_FILE = '/dev/.vr25/acc/.webui-timer';
+    const BYPASS_FILE = '/dev/.vr25/acc/.webui-bypass';
     const CONFIG_FILE = '/data/adb/vr25/acc-data/config.txt';
 
     const ACC_RESOLVE = `ACC_BIN="${ACC}"; [ -x "$ACC_BIN" ] || ACC_BIN="${ACC_FALLBACK}"; ACCD_BIN="${ACCD}"; [ -x "$ACCD_BIN" ] || ACCD_BIN="/data/adb/vr25/acc/service.sh";`;
+    const FLIP_SW_HELPER = `
+      flip_sw_spec() {
+        _mode="$1"; shift
+        while [ $# -ge 3 ]; do
+          _f="$1"; _onv="$2"; _offv="$3"; shift 3
+          case "$_f" in /*) _p="$_f" ;; *) _p="/sys/class/power_supply/$_f" ;; esac
+          [ -f "$_p" ] || continue
+          [ "$_mode" = "on" ] && _raw="$_onv" || _raw="$_offv"
+          if [ "$_mode" = "off" ] && [ "$_raw" = "3600mV" ]; then
+            _cur=$(cat "$_p" 2>/dev/null | tr -dc '0-9')
+            [ -n "$_cur" ] && [ "$_cur" -lt 10000 ] 2>/dev/null && _val="3600" || _val="3600000"
+          elif [ -f "$_raw" ]; then
+            _val=$(cat "$_raw" 2>/dev/null)
+          else
+            _val=$(printf "%s" "$_raw" | sed 's/::/ /g')
+          fi
+          chmod 0644 "$_p" 2>/dev/null || true
+          printf "%s\\n" "$_val" > "$_p" 2>/dev/null || true
+          [ "$_mode" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
+        done
+      }
+      reset_all_switches_on() {
+        [ -r "${SWITCHES_LOG}" ] || return 0
+        while IFS= read -r _line; do
+          _spec=$(printf "%s" "$_line" | sed 's/^\\[[id]\\] //; s/ {[a-zA-Z0-9_]*}$//; s/ --$//; s/ *$//')
+          [ -n "$_spec" ] && flip_sw_spec on $_spec
+        done < "${SWITCHES_LOG}"
+      }
+    `;
+    const CLEAR_BYPASS_CMD = `if [ -f "${BYPASS_FILE}.pid" ]; then _bp=$(cat "${BYPASS_FILE}.pid" 2>/dev/null | tr -dc '0-9'); [ -n "$_bp" ] && kill -- -"$_bp" "$_bp" 2>/dev/null || true; fi; rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" "${BYPASS_FILE}.orig";`;
 
     let cbSeq = 0;
     let busy = false;
     let statusLoading = false;
+    let fastLoading = false;
     let loadSeq = 0;
     let pendingRefresh = null;
+
+    let fastPollMs = detectInitialPollMs();
+    let fastPollTimer = null;
+    let lastSparkPushTs = 0;
+    let lastFastTickOkTs = 0;
+    let sysfsCal = { ampDiv: 1000000, voltDiv: 1000000, curSign: 1, calibrated: false, lastAccCurA: null, lastAccVolV: null };
 
     let liveLevel = 50;
     let liveStatus = '';
@@ -2126,6 +2324,7 @@
     let draftIdleApps = [];
 
     let activeTimer = null;
+    let bypassActive = false;
     let sparkData = [];
     let healthMeta = { full: 0, design: 0, cycles: -1, accH: '--' };
     let designMahAutoFilled = false;
@@ -2136,7 +2335,8 @@
       ct: 38, mt: 42, rt: 39, st: 55,
       trip: false, tripCap: 100,
       daemonOk: true, mccRead: true,
-      chargingSwitch: '', idleApps: []
+      chargingSwitch: '', idleApps: [],
+      ampFactor: 0, voltFactor: 0, battWorkaround: true
     };
 
     let state = {
@@ -2215,6 +2415,14 @@
       loadStatus(true);
       loadCustomProfiles();
       loadWorkingSwitches(false);
+    }
+
+    function detectInitialPollMs() {
+      try {
+        const saved = parseInt(localStorage.getItem('acc_webui_poll_ms') || '', 10);
+        if ([1000, 2000, 5000, 10000].includes(saved)) return saved;
+      } catch (_) {}
+      return 2000;
     }
 
     function detectInitialLang() {
@@ -2387,21 +2595,180 @@
         mTemp.style.color = '';
       }
 
+      const curNum = parseFloat(info.current_now || 'NaN');
+      const volNum = parseFloat(info.voltage_now || 'NaN');
+      if (!isNaN(curNum)) sysfsCal.lastAccCurA = curNum;
+      if (!isNaN(volNum) && volNum > 0) sysfsCal.lastAccVolV = volNum;
+
       document.getElementById('mCur').textContent = info.current_now || '--';
       document.getElementById('mVol').textContent = info.voltage_now || '--';
       document.getElementById('mPwr').textContent = info.power_now || '--';
       document.getElementById('dChgType').textContent = info.charge_type || '--';
 
       const pwrAbs = Math.abs(parseFloat(info.power_now || 'NaN'));
-      if (!isNaN(tempNum) || !isNaN(pwrAbs)) {
+      const nowMs = Date.now();
+      const fastStreamActive = lastFastTickOkTs > 0 && (nowMs - lastFastTickOkTs) < Math.max(4000, fastPollMs * 2 + 2000);
+      if ((!isNaN(tempNum) || !isNaN(pwrAbs)) && !fastStreamActive && (sparkData.length === 0 || (nowMs - lastSparkPushTs) >= Math.max(700, fastPollMs - 250))) {
+        lastSparkPushTs = nowMs;
         sparkData.push({
           t: isNaN(tempNum) ? null : tempNum,
           w: isNaN(pwrAbs) ? null : pwrAbs
         });
-        if (sparkData.length > 30) sparkData.shift();
+        if (sparkData.length > 45) sparkData.shift();
         renderSparkline();
       }
       renderAccInfoViewer(infoTxt);
+    }
+
+    function renderPollRateUI() {
+      const sec = Math.round(fastPollMs / 1000);
+      const lbl = document.getElementById('liveRateLbl');
+      if (lbl) lbl.textContent = `LIVE · ${sec}s`;
+      document.querySelectorAll('#ratePills .rate-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.ms, 10) === fastPollMs);
+      });
+    }
+
+    function startFastPolling() {
+      if (fastPollTimer) { clearInterval(fastPollTimer); fastPollTimer = null; }
+      fastPollTimer = setInterval(() => {
+        if (!document.hidden) fastLiveTick();
+      }, fastPollMs);
+    }
+
+    function setPollRate(ms) {
+      if (![1000, 2000, 5000, 10000].includes(ms)) return;
+      fastPollMs = ms;
+      try { localStorage.setItem('acc_webui_poll_ms', String(ms)); } catch (_) {}
+      renderPollRateUI();
+      startFastPolling();
+      fastLiveTick();
+    }
+
+    function updateBatStatusBadgeOnly() {
+      const statusEl = document.getElementById('batStatus');
+      if (!statusEl) return;
+      const stMap = {
+        Charging: t('stCharging'),
+        Discharging: t('stDischarging'),
+        Full: t('stFull'),
+        'Not charging': t('stPaused'),
+        Idle: t('stIdle')
+      };
+      statusEl.textContent = stMap[liveStatus] || liveStatus || '--';
+      statusEl.className = 'badge ' + (
+        liveStatus === 'Charging' ? 'green' :
+        (liveStatus === 'Full' || liveStatus === 'Idle') ? 'cyan' : ''
+      );
+    }
+
+    async function fastLiveTick() {
+      if (document.hidden || busy || statusLoading || fastLoading || !hydratedOnce) return;
+      fastLoading = true;
+      const cmd = `
+        B=/sys/class/power_supply/battery
+        [ -d "$B" ] || for d in /sys/class/power_supply/*batt* /sys/class/power_supply/bms; do [ -d "$d" ] && { B="$d"; break; }; done
+        [ -d "$B" ] || exit 1
+        read -r cap < "$B/capacity" 2>/dev/null
+        read -r st < "$B/status" 2>/dev/null
+        read -r tmp < "$B/temp" 2>/dev/null
+        read -r cur < "$B/current_now" 2>/dev/null
+        read -r vol < "$B/voltage_now" 2>/dev/null
+        on=0
+        for f in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online /sys/class/power_supply/wireless/online /sys/class/power_supply/*/online; do
+          case "$f" in */battery/online|*/bms/online) continue ;; esac
+          [ -r "$f" ] || continue
+          read -r v < "$f" 2>/dev/null
+          [ "$v" = "1" ] && { on=1; break; }
+        done
+        printf "cap=%s\\nstatus=%s\\ntemp=%s\\ncur=%s\\nvol=%s\\nonline=%s\\n" "$cap" "$st" "$tmp" "$cur" "$vol" "$on"
+      `;
+      const res = await ksuExec(cmd, 4000);
+      fastLoading = false;
+      if (res.errno !== 0 || !res.stdout || busy || statusLoading) return;
+
+      const d = parseKV(res.stdout);
+      const rawCap = parseFloat(d.cap);
+      const rawTemp = parseFloat(d.temp);
+      const rawCur = parseFloat(d.cur);
+      const rawVol = parseFloat(d.vol);
+      const online = d.online === '1';
+
+      if (!isNaN(rawVol) && rawVol > 0) {
+        if (savedState.voltFactor > 0) {
+          sysfsCal.voltDiv = savedState.voltFactor;
+        } else if (rawVol > 100000) {
+          sysfsCal.voltDiv = 1000000;
+        } else if (rawVol > 100) {
+          sysfsCal.voltDiv = 1000;
+        } else {
+          sysfsCal.voltDiv = 1;
+        }
+      }
+
+      if (!isNaN(rawCur)) {
+        if (savedState.ampFactor > 0) {
+          sysfsCal.ampDiv = savedState.ampFactor;
+        } else if (!sysfsCal.calibrated && sysfsCal.lastAccCurA !== null && Math.abs(sysfsCal.lastAccCurA) >= 0.08 && Math.abs(rawCur) >= 50) {
+          const ratio = Math.abs(rawCur / sysfsCal.lastAccCurA);
+          sysfsCal.ampDiv = ratio > 50000 ? 1000000 : (ratio > 50 ? 1000 : 1);
+          sysfsCal.curSign = (rawCur * sysfsCal.lastAccCurA) < 0 ? -1 : 1;
+          sysfsCal.calibrated = true;
+        } else if (!sysfsCal.calibrated && Math.abs(rawCur) > 25000) {
+          sysfsCal.ampDiv = 1000000;
+        }
+      }
+
+      const volV = (!isNaN(rawVol) && rawVol > 0) ? (rawVol / sysfsCal.voltDiv) : NaN;
+      const curA = !isNaN(rawCur) ? ((rawCur / sysfsCal.ampDiv) * sysfsCal.curSign) : NaN;
+      const tempC = !isNaN(rawTemp) ? (Math.abs(rawTemp) > 200 ? rawTemp / 10 : rawTemp) : NaN;
+      const pwrW = (!isNaN(curA) && !isNaN(volV)) ? (curA * volV) : NaN;
+
+      if (!isNaN(rawCap)) {
+        liveLevel = Math.min(100, Math.max(0, Math.round(rawCap)));
+        document.getElementById('batLevel').innerHTML = `${liveLevel}<span>%</span>`;
+        document.getElementById('barFill').style.width = `${liveLevel}%`;
+      }
+
+      let st = (d.status || '').trim();
+      if (online && !isNaN(curA) && Math.abs(curA) <= 0.04 && savedState.battWorkaround !== false && (st === 'Charging' || st === 'Not charging' || st === 'Discharging')) {
+        st = 'Idle';
+      }
+      if (st) liveStatus = st;
+      liveOnline = online || liveStatus === 'Charging' || liveStatus === 'Full' || liveStatus === 'Idle';
+      updateBatStatusBadgeOnly();
+
+      if (!isNaN(tempC)) {
+        const mTemp = document.getElementById('mTemp');
+        mTemp.textContent = `${Math.round(tempC)}°C`;
+        const hiT = savedState.mt || 42;
+        const warnT = savedState.ct || 38;
+        mTemp.style.color = tempC >= hiT ? '#fda4af' : tempC >= warnT ? '#fcd34d' : '#86efac';
+      }
+      if (!isNaN(curA)) {
+        const curDisp = Math.abs(curA) < 0.005 ? '0.00A' : `${curA.toFixed(2)}A`;
+        document.getElementById('mCur').textContent = curDisp;
+      }
+      if (!isNaN(volV)) {
+        document.getElementById('mVol').textContent = `${volV.toFixed(2)}V`;
+      }
+      if (!isNaN(pwrW)) {
+        const pwrDisp = Math.abs(pwrW) < 0.005 ? '0.00W' : `${pwrW.toFixed(2)}W`;
+        document.getElementById('mPwr').textContent = pwrDisp;
+      }
+
+      const pwrAbs = !isNaN(pwrW) ? Math.abs(pwrW) : NaN;
+      if (!isNaN(tempC) || !isNaN(pwrAbs)) {
+        const nowFast = Date.now();
+        lastFastTickOkTs = nowFast;
+        lastSparkPushTs = nowFast;
+        sparkData.push({
+          t: isNaN(tempC) ? null : tempC,
+          w: isNaN(pwrAbs) ? null : pwrAbs
+        });
+        if (sparkData.length > 45) sparkData.shift();
+        renderSparkline();
+      }
     }
 
     function renderSparkline() {
@@ -2776,10 +3143,26 @@
     function renderDynamicTexts() {
       const s = savedState;
 
-      // Banners (Daemon stopped / Active timer)
+      // Banners (Bypass active / Active timer / Daemon stopped)
       const stopBanner = document.getElementById('daemonStoppedBanner');
       const timerBanner = document.getElementById('timerActiveBanner');
-      if (activeTimer && activeTimer.endEpoch > Math.floor(Date.now() / 1000)) {
+      const bypassBanner = document.getElementById('bypassActiveBanner');
+      const bypassCard = document.getElementById('bypassCard');
+      const bypassDesc = document.getElementById('bypassDesc');
+      const bypassBtn = document.getElementById('bypassActionBtn');
+
+      if (bypassCard && bypassDesc && bypassBtn) {
+        bypassCard.classList.toggle('active', bypassActive);
+        bypassDesc.textContent = bypassActive ? t('bypassDescOn') : t('bypassDescOff');
+        bypassBtn.textContent = bypassActive ? t('btnBypassReturn') : t('btnBypassEnable');
+      }
+
+      if (bypassActive) {
+        if (bypassBanner) bypassBanner.classList.add('show');
+        timerBanner.classList.remove('show');
+        stopBanner.classList.remove('show');
+      } else if (activeTimer && activeTimer.endEpoch > Math.floor(Date.now() / 1000)) {
+        if (bypassBanner) bypassBanner.classList.remove('show');
         const remMin = Math.max(1, Math.ceil((activeTimer.endEpoch - Math.floor(Date.now() / 1000)) / 60));
         document.getElementById('timerBannerText').textContent = t(
           activeTimer.mode === 'pause' ? 'timerBannerPause' : 'timerBannerResume',
@@ -2788,6 +3171,7 @@
         timerBanner.classList.add('show');
         stopBanner.classList.remove('show');
       } else {
+        if (bypassBanner) bypassBanner.classList.remove('show');
         activeTimer = null;
         timerBanner.classList.remove('show');
         stopBanner.classList.toggle('show', hydratedOnce && !s.daemonOk);
@@ -3167,7 +3551,8 @@
 
     function selectChargingSwitch(sw) {
       const arg = sw ? `charging_switch=${shQuote(sw + ' --')}` : 'charging_switch=';
-      runAccCommand(`${ACC_RESOLVE} "$ACC_BIN" -s ${arg}`, t('toastSwitchSaved'), 'switch');
+      const cmd = `${CLEAR_BYPASS_CMD} ${FLIP_SW_HELPER} ${ACC_RESOLVE} reset_all_switches_on; "$ACC_BIN" -s ${arg} && "$ACCD_BIN" >/dev/null 2>&1 || true`;
+      runAccCommand(cmd, t('toastSwitchSaved'), 'switch');
     }
 
     async function runSwitchTest() {
@@ -3296,7 +3681,7 @@
     async function exportDiagnostics(mode) {
       const res = await ksuExec(`
         ${ACC_RESOLVE}
-        printf "=== ACC VISUAL CONTROL v2.4 DIAGNOSTICS ===\\n"
+        printf "=== ACC VISUAL CONTROL v2.4.1 DIAGNOSTICS ===\\n"
         date
         printf "\\n--- DAEMON ---\\n"
         "$ACC_BIN" -D 2>&1 || true
@@ -3374,6 +3759,17 @@
             rm -f "${TIMER_FILE}" "${TIMER_FILE}.pid" 2>/dev/null || true
           fi
         fi
+        if [ -f "${BYPASS_FILE}" ] && [ -f "${BYPASS_FILE}.pid" ]; then
+          bpid=$(cat "${BYPASS_FILE}.pid" 2>/dev/null | tr -dc '0-9')
+          if [ -n "$bpid" ] && [ -d "/proc/$bpid" ]; then
+            printf "bypass=1\\n"
+          else
+            rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" 2>/dev/null || true
+            printf "bypass=0\\n"
+          fi
+        else
+          printf "bypass=0\\n"
+        fi
         for f in charge_full charge_full_design cycle_count; do
           [ -r "/sys/class/power_supply/battery/$f" ] && printf "sys_%s=%s\\n" "$f" "$(cat "/sys/class/power_supply/battery/$f" 2>/dev/null | tr -dc '0-9')"
         done
@@ -3417,6 +3813,7 @@
       } else {
         activeTimer = null;
       }
+      bypassActive = meta.bypass === '1';
 
       healthMeta.full = parseInt(meta.sys_charge_full, 10) || 0;
       healthMeta.design = parseInt(meta.sys_charge_full_design, 10) || 0;
@@ -3452,10 +3849,15 @@
       const swClean = (cfg.charging_switch || '').replace(/^"|"$/g, '').trim();
       const idleAppsClean = (cfg.idle_apps || '').replace(/^"|"$/g, '').trim().split(/[\s,]+/).map(sanitizePkg).filter(Boolean);
 
+      const ampFactorVal = parseInt(cfg.amp_factor, 10) || 0;
+      const voltFactorVal = parseInt(cfg.volt_factor, 10) || 0;
+      const battWorkaroundVal = cfg.batt_status_workaround !== 'false';
+
       savedState = {
         pc, rc, sc, mcc, mcv, cc, cdc, cch, cp, ct, mt, rt, st,
         trip: isTrip, tripCap, daemonOk, mccRead,
-        chargingSwitch: swClean, idleApps: idleAppsClean
+        chargingSwitch: swClean, idleApps: idleAppsClean,
+        ampFactor: ampFactorVal, voltFactor: voltFactorVal, battWorkaround: battWorkaroundVal
       };
 
       updateLiveTelemetryFromInfo(infoTxt);
@@ -3557,11 +3959,159 @@
       setTimeout(() => loadStatus(Boolean(clearDirtyMode)), 500);
     }
 
+    function toggleBypassMode() {
+      if (bypassActive) disableBypassMode();
+      else enableBypassMode();
+    }
+
+    function enableBypassMode() {
+      if (!liveOnline) {
+        showToast(t('toastBypassNeedPlug'));
+        return;
+      }
+      const ampThr = (savedState.ampFactor === 1000 || sysfsCal.ampDiv === 1000) ? 80 : 80000;
+      const cmd = `
+        for pf in "${TIMER_FILE}.pid" "${BYPASS_FILE}.pid"; do
+          if [ -f "$pf" ]; then
+            p=$(cat "$pf" 2>/dev/null | tr -dc '0-9')
+            [ -n "$p" ] && kill -- -"$p" "$p" 2>/dev/null || true
+            rm -f "$pf"
+          fi
+        done
+        rm -f "${TIMER_FILE}" "${BYPASS_FILE}"
+        ${ACC_RESOLVE}
+        ${FLIP_SW_HELPER}
+        "$ACC_BIN" -D stop >/dev/null 2>&1 || true
+        idle_sw=""
+        if [ -r "${SWITCHES_LOG}" ]; then
+          cur_sw=$(sed -n 's/^chargingSwitch=(\\(.*\\))/\\1/p' "${CONFIG_FILE}" 2>/dev/null | head -n 1 | sed 's/ --$//; s/^ *//; s/ *$//')
+          if [ -n "$cur_sw" ] && grep -Fq "[i] $cur_sw" "${SWITCHES_LOG}"; then
+            idle_sw="$cur_sw"
+          else
+            idle_sw=$(grep -m1 '^\\[i\\] ' "${SWITCHES_LOG}" | sed 's/^\\[i\\] //; s/ {[a-zA-Z0-9_]*}$//; s/ *$//')
+          fi
+        fi
+        reset_all_switches_on
+        if [ -n "$idle_sw" ]; then
+          flip_sw_spec off $idle_sw
+          printf "%s\\n" "$idle_sw" > "${BYPASS_FILE}"
+          setsid sh -c '
+            bf="$1"; sw="$2"; accd="$3"; thr="$4"
+            echo $$ > "$bf.pid"
+            unplug_cnt=0
+            B=/sys/class/power_supply/battery
+            [ -d "$B" ] || for d in /sys/class/power_supply/*batt* /sys/class/power_supply/bms; do [ -d "$d" ] && { B="$d"; break; }; done
+            apply_sw() {
+              _m="$1"; shift
+              while [ $# -ge 3 ]; do
+                _f="$1"; _onv="$2"; _offv="$3"; shift 3
+                case "$_f" in /*) _p="$_f" ;; *) _p="/sys/class/power_supply/$_f" ;; esac
+                [ -f "$_p" ] || continue
+                [ "$_m" = "on" ] && _raw="$_onv" || _raw="$_offv"
+                if [ "$_m" = "off" ] && [ "$_raw" = "3600mV" ]; then
+                  _cur=$(cat "$_p" 2>/dev/null | tr -dc "0-9")
+                  [ -n "$_cur" ] && [ "$_cur" -lt 10000 ] 2>/dev/null && _val="3600" || _val="3600000"
+                elif [ -f "$_raw" ]; then
+                  _val=$(cat "$_raw" 2>/dev/null)
+                else
+                  _val=$(printf "%s" "$_raw" | sed "s/::/ /g")
+                fi
+                chmod 0644 "$_p" 2>/dev/null || true
+                printf "%s\\n" "$_val" > "$_p" 2>/dev/null || true
+                [ "$_m" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
+              done
+            }
+            while [ -f "$bf" ]; do
+              sleep 4
+              [ -f "$bf" ] || break
+              on=0
+              for f in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online /sys/class/power_supply/wireless/online /sys/class/power_supply/*/online; do
+                case "$f" in */battery/online|*/bms/online) continue ;; esac
+                [ -r "$f" ] || continue
+                read -r v < "$f" 2>/dev/null
+                [ "$v" = "1" ] && { on=1; break; }
+              done
+              if [ "$on" = "0" ]; then
+                unplug_cnt=$((unplug_cnt + 1))
+                if [ "$unplug_cnt" -ge 3 ]; then
+                  rm -f "$bf" "$bf.pid"
+                  apply_sw on $sw
+                  "$accd" >/dev/null 2>&1 || true
+                  exit 0
+                fi
+              else
+                unplug_cnt=0
+                read -r cur < "$B/current_now" 2>/dev/null
+                read -r st < "$B/status" 2>/dev/null
+                cur_abs="\${cur#-}"
+                if [ "$st" = "Charging" ] && [ -n "$cur_abs" ] && [ "$cur_abs" -gt "$thr" ] 2>/dev/null; then
+                  apply_sw off $sw
+                fi
+              fi
+            done
+          ' _ "${BYPASS_FILE}" "$idle_sw" "$ACCD_BIN" "${ampThr}" </dev/null >/dev/null 2>&1 &
+        else
+          printf "fallback\\n" > "${BYPASS_FILE}"
+          setsid sh -c '
+            bf="$1"; acc="$2"; accd="$3"
+            echo $$ > "$bf.pid"
+            "$acc" -d >/dev/null 2>&1 || true
+            unplug_cnt=0
+            while [ -f "$bf" ]; do
+              sleep 4
+              [ -f "$bf" ] || break
+              on=0
+              for f in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online /sys/class/power_supply/wireless/online /sys/class/power_supply/*/online; do
+                case "$f" in */battery/online|*/bms/online) continue ;; esac
+                [ -r "$f" ] || continue
+                read -r v < "$f" 2>/dev/null
+                [ "$v" = "1" ] && { on=1; break; }
+              done
+              if [ "$on" = "0" ]; then
+                unplug_cnt=$((unplug_cnt + 1))
+                if [ "$unplug_cnt" -ge 3 ]; then
+                  rm -f "$bf" "$bf.pid"
+                  "$acc" -e >/dev/null 2>&1 || true
+                  "$accd" >/dev/null 2>&1 || true
+                  exit 0
+                fi
+              else
+                unplug_cnt=0
+              fi
+            done
+          ' _ "${BYPASS_FILE}" "$ACC_BIN" "$ACCD_BIN" </dev/null >/dev/null 2>&1 &
+        fi
+        sleep 1
+      `;
+      runAccCommand(cmd, t('toastBypassOn'), false);
+    }
+
+    function disableBypassMode() {
+      const cmd = `
+        if [ -f "${BYPASS_FILE}.pid" ]; then
+          bpid=$(cat "${BYPASS_FILE}.pid" 2>/dev/null | tr -dc '0-9')
+          [ -n "$bpid" ] && kill -- -"$bpid" "$bpid" 2>/dev/null || true
+        fi
+        sw_used=$(cat "${BYPASS_FILE}" 2>/dev/null | head -n 1)
+        rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" "${BYPASS_FILE}.orig"
+        ${ACC_RESOLVE}
+        ${FLIP_SW_HELPER}
+        if [ -n "$sw_used" ] && [ "$sw_used" != "fallback" ]; then
+          flip_sw_spec on $sw_used
+        else
+          reset_all_switches_on
+          "$ACC_BIN" -e >/dev/null 2>&1 || true
+        fi
+        "$ACCD_BIN" >/dev/null 2>&1 || true
+      `;
+      runAccCommand(cmd, t('toastBypassOff'), false);
+    }
+
     function applyPreset(mode) {
-      const needRestart = savedState.trip || !savedState.daemonOk;
+      const needRestart = savedState.trip || !savedState.daemonOk || bypassActive;
       if (mode === 'daily') {
         runAccCommand(
-          `${ACC_RESOLVE} "$ACC_BIN" -s pc=80 rc=70 mcc= mcv= cc=70 cdc=1500 cch= cp= cooldown_temp=38 max_temp=42 resume_temp=39${needRestart ? ' && "$ACCD_BIN"' : ''}`,
+          `${CLEAR_BYPASS_CMD} ${FLIP_SW_HELPER} ${ACC_RESOLVE} "$ACC_BIN" -s pc=80 rc=70 mcc= mcv= cc=70 cdc=1500 cch= cp= cooldown_temp=38 max_temp=42 resume_temp=39${needRestart ? ' && reset_all_switches_on; "$ACCD_BIN"' : ''}`,
           t('toastDailyOk'),
           'tuning'
         );
@@ -3571,7 +4121,7 @@
           return;
         }
         runAccCommand(
-          `${ACC_RESOLVE} "$ACC_BIN" -s pc=80 rc=70 mcc=1500 mcv= cc=70 cdc=1500 cch= cp= cooldown_temp=38 max_temp=42 resume_temp=39${needRestart ? ' && "$ACCD_BIN"' : ''}`,
+          `${CLEAR_BYPASS_CMD} ${FLIP_SW_HELPER} ${ACC_RESOLVE} "$ACC_BIN" -s pc=80 rc=70 mcc=1500 mcv= cc=70 cdc=1500 cch= cp= cooldown_temp=38 max_temp=42 resume_temp=39${needRestart ? ' && reset_all_switches_on; "$ACCD_BIN"' : ''}`,
           t('toastSlowOk'),
           'tuning'
         );
@@ -3586,7 +4136,7 @@
         return;
       }
       const cap = Math.min(100, Math.max(80, parseInt(pct, 10) || 100));
-      runAccCommand(`${ACC_RESOLVE} "$ACC_BIN" -f ${cap} -a`, t('toastOnceOk', { cap }), false);
+      runAccCommand(`${CLEAR_BYPASS_CMD} ${FLIP_SW_HELPER} ${ACC_RESOLVE} reset_all_switches_on; "$ACC_BIN" -f ${cap} -a`, t('toastOnceOk', { cap }), false);
     }
 
     function timedAction(mode, mins) {
@@ -3594,6 +4144,7 @@
       const secs = m * 60;
       const flag = mode === 'pause' ? '-d' : '-e';
       const cmd = `
+        ${CLEAR_BYPASS_CMD}
         if [ -f "${TIMER_FILE}.pid" ]; then
           oldpid=$(cat "${TIMER_FILE}.pid" 2>/dev/null | tr -dc '0-9')
           [ -n "$oldpid" ] && kill -- -"$oldpid" "$oldpid" 2>/dev/null || true
@@ -3609,18 +4160,21 @@
 
     function cancelTimedAction() {
       const cmd = `
+        ${CLEAR_BYPASS_CMD}
+        ${FLIP_SW_HELPER}
         if [ -f "${TIMER_FILE}.pid" ]; then
           oldpid=$(cat "${TIMER_FILE}.pid" 2>/dev/null | tr -dc '0-9')
           [ -n "$oldpid" ] && kill -- -"$oldpid" "$oldpid" 2>/dev/null || true
           rm -f "${TIMER_FILE}" "${TIMER_FILE}.pid"
         fi
-        ${ACC_RESOLVE} "$ACCD_BIN"
+        ${ACC_RESOLVE} reset_all_switches_on; "$ACCD_BIN"
       `;
       runAccCommand(cmd, t('toastTimedCancelled'), false);
     }
 
     function quickAction(act) {
       const clearTimer = `
+        ${CLEAR_BYPASS_CMD}
         if [ -f "${TIMER_FILE}.pid" ]; then
           oldpid=$(cat "${TIMER_FILE}.pid" 2>/dev/null | tr -dc '0-9')
           [ -n "$oldpid" ] && kill -- -"$oldpid" "$oldpid" 2>/dev/null || true
@@ -3634,16 +4188,18 @@
     function daemonAction(act) {
       if (act === 'restart') {
         const cmd = `
+          ${CLEAR_BYPASS_CMD}
+          ${FLIP_SW_HELPER}
           if [ -f "${TIMER_FILE}.pid" ]; then
             oldpid=$(cat "${TIMER_FILE}.pid" 2>/dev/null | tr -dc '0-9')
             [ -n "$oldpid" ] && kill -- -"$oldpid" "$oldpid" 2>/dev/null || true
             rm -f "${TIMER_FILE}" "${TIMER_FILE}.pid"
           fi
-          ${ACC_RESOLVE} "$ACC_BIN" -D restart
+          ${ACC_RESOLVE} reset_all_switches_on; "$ACC_BIN" -D restart
         `;
         runAccCommand(cmd, t('toastDaemonRestart'), false);
       } else if (act === 'stop') {
-        runAccCommand(`${ACC_RESOLVE} "$ACC_BIN" -D stop`, t('toastDaemonStop'), false);
+        runAccCommand(`${CLEAR_BYPASS_CMD} ${ACC_RESOLVE} "$ACC_BIN" -D stop`, t('toastDaemonStop'), false);
       }
     }
 
@@ -3701,12 +4257,17 @@
     }
 
     applyStaticTranslations();
+    renderPollRateUI();
     document.getElementById('daemonLine').textContent = t('loading');
     loadCustomProfiles();
     loadStatus(true);
-    setInterval(() => { if (!document.hidden) loadStatus(false); }, 10000);
+    startFastPolling();
+    setInterval(() => { if (!document.hidden) loadStatus(false); }, 12000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) loadStatus(false);
+      if (!document.hidden) {
+        loadStatus(false);
+        fastLiveTick();
+      }
     });
   </script>
 </body>

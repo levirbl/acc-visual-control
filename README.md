@@ -25,7 +25,7 @@
     <td align="center" width="33%">
       <img src="docs/screenshots/home.jpg" alt="ACC Visual Control - Home Tab" width="260" /><br />
       <b>Home</b><br />
-      <sub>Live telemetry, SVG sparkline & 1-tap profiles</sub>
+      <sub>Live 1s–10s telemetry, SVG sparkline &amp; Instant Idle / Bypass</sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/screenshots/settings.jpg" alt="ACC Visual Control - Settings Tab" width="260" /><br />
@@ -69,8 +69,8 @@
 ## Features
 
 ### 1. Home Tab — Live Telemetry, Sparkline, Profiles & Timed Overrides
-- **Daemon & Timer Safety Banners**: warns immediately if `accd` is stopped (with 1-tap restart) or shows live remaining time for active timed overrides (with 1-tap cancel).
-- **Real-time Battery Dashboard + SVG Sparkline**: battery level (`%`), charging/Idle state, color-coded temperature (`ct`/`mt` aware), current (`A`), voltage (`V`), power (`W`), and an offline dual-line SVG sparkline tracking live Power and Temperature — auto-refreshed every 10s (automatically paused while hidden).
+- **Daemon, Bypass & Timer Safety Banners**: warns immediately if `accd` is stopped (with 1-tap restart), shows a live **⚡ Instant Idle / Bypass** banner + 1-tap toggle card to lock Battery Idle (`0.00A`) at any percentage (auto-selecting a verified `[i]` switch with thermal watchdog and 1-tap **▶ Return** / auto-restore on unplug), or displays active timed overrides.
+- **Real-time Battery Dashboard + SVG Sparkline**: battery level (`%`), charging/Idle state, color-coded temperature (`ct`/`mt` aware), current (`A`), voltage (`V`), power (`W`), and an offline dual-line SVG sparkline tracking live Power and Temperature — with configurable live refresh rate (**`1s` / `2s` / `5s` / `10s`** via direct `/sys/class/power_supply/` reads, automatically paused while hidden).
 - **Visual Threshold Bar**: shows both the **pause limit** (amber marker — accurately reflecting `85/90/95/100% 1x` one-time targets) and the **auto-shutdown limit** (red marker).
 - **1-Tap Built-in & Custom Profiles**:
   - **Daily (80%)**: `80%/70%`, unrestricted fast charging up to `70%`, smooth continuous `1500 mA` cooldown (`cch= cp=`), thermal limits `38/42/39°C`.
@@ -105,7 +105,7 @@
 
 ## Installation
 
-1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.4.zip`).
+1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.4.1.zip`).
 2. Flash the ZIP in your root manager's **Modules** tab:
    - **KernelSU / KernelSU Next / APatch**: open the **WebUI** directly from the module card.
    - **Magisk**: flash normally in Magisk Modules, then open the WebUI using **KsuWebUI Standalone** or **MMRL**.
@@ -128,7 +128,7 @@ The verified flashable module ZIP will be generated in `dist/ACC-Visual-Control-
 
 O **ACC Visual Control (WebUI)** é um módulo visual leve, offline e multilíngue criado para facilitar o controle diário do **Advanced Charging Controller (ACC)** no Android com root (**KernelSU Next**, **KernelSU**, **Magisk** e **APatch**), sem modificar nenhum arquivo do sistema e sem afetar Play Integrity ou apps bancários.
 
-Na **v2.4**, além de corrigir bugs críticos de integração com o ACC (como `cooldownRatio`, descrições de `reboot_resume`/`off_mid`, carga única `1x` e detecção multilíngue do daemon), ele traz:
+Na **v2.4.1**, além do seletor de taxa de atualização ao vivo (**`1s / 2s / 5s / 10s`** com leitura direta do kernel em ~25 ms) e do **banner visual offline** no card do KernelSU Next / MMRL, o módulo traz tudo da v2.4:
 - **Perfis personalizados persistentes** (incluindo modelo *Gamer Bypass 60%*)
 - **Gráfico SVG em tempo real** de Potência (W) e Temperatura (°C) + **Saúde da Bateria** (kernel, ciclos e `acc -H`)
 - **Seletor e testador visual de Charging Switch** (`working-switches.log` + `acc -t`)

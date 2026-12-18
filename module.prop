@@ -1,7 +1,8 @@
 id=acc_profiles_webui
 name=ACC Visual Control (WebUI)
-version=v2.4
-versionCode=6
+version=v2.4.1
+versionCode=7
 author=levirbl
+banner=banner.jpg
 description=Multi-language Visual WebUI for ACC (PT/EN/ES/RU/ZH/ID): custom profiles, live W/°C sparkline, battery health (acc -H), charging switch selector & tester, idle_apps bypass manager, night scheduler, timed overrides, daemon log viewer & full diagnostics. Works on Magisk, KernelSU & KernelSU Next (no system mods).
 updateJson=https://raw.githubusercontent.com/levirbl/acc-visual-control/main/update.json

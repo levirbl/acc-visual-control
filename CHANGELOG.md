@@ -2,6 +2,15 @@
 
 All notable changes to **ACC Visual Control (WebUI)** are documented in this file.
 
+## [v2.4.1] - 2026-12-18
+### Added
+- **1-Tap Instant Idle / Bypass mode (`Home` tab + top status banner)**: immediately puts the phone into true Battery Idle (`0.00A`, running directly from the charger) at **any** battery percentage by auto-selecting a verified `[i]` Idle switch from `working-switches.log`, running a lightweight zero-fork watchdog against thermal daemons (e.g. `mi_thermald`), and restoring normal charging + `accd` cleanly via the **▶ Return** button or automatically after unplugging.
+- **Configurable fast live telemetry refresh (`1s` / `2s` / `5s` / `10s`)**: hybrid zero-fork `/sys/class/power_supply/` reader (~25 ms per tick) updating battery level, charging/Idle status, temperature (`0.1°C` precision), current, voltage, power, and the 45-point SVG sparkline in real time (default `2s`, saved in `localStorage`, automatically paused when hidden) while keeping full ACC config/daemon sync lightweight every `12s`.
+- **Offline KernelSU Next / MMRL module card banner (`banner.jpg`)**: added `banner=banner.jpg` in `module.prop` with custom dark neon artwork bundled inside the module ZIP (ignored harmlessly on Magisk/APatch).
+
+### Fixed
+- **Clean charging switch handoff**: changing the charging switch now runs `acc -e` before applying the new switch and restarts `accd`, preventing previously locked (`0444`) switches from conflicting with the new one and causing Charge/Discharge oscillation.
+
 ## [v2.4] - 2026-12-17
 ### Fixed
 - **Cooldown `cch=0 cp=10` loop / charger flapping at `cooldown_temp`**: presets and continuous cooldown now pass clean empty `cch= cp=` assignments (and disabling Cooldown clears `cc=101 cdc= cch= cp=`), preventing `accd` from looping `disable_charging` (10s) / `enable_charging` (0s) when `cooldownCurrent` is empty or spiking current every 10s when `cdc` is set.

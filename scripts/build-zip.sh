@@ -11,7 +11,7 @@ rm -f "$OUT_ZIP"
 
 (
   cd "$ROOT_DIR"
-  zip -r9 "$OUT_ZIP" META-INF module.prop customize.sh webroot
+  zip -r9 "$OUT_ZIP" META-INF module.prop customize.sh banner.jpg webroot
 )
 
 unzip -t "$OUT_ZIP" >/dev/null
