@@ -1,6 +1,6 @@
 {
-  "version": "v2.4.1",
-  "versionCode": 7,
-  "zipUrl": "https://github.com/levirbl/acc-visual-control/releases/download/v2.4.1/ACC-Visual-Control-WebUI-v2.4.1.zip",
+  "version": "v2.4.2",
+  "versionCode": 8,
+  "zipUrl": "https://github.com/levirbl/acc-visual-control/releases/download/v2.4.2/ACC-Visual-Control-WebUI-v2.4.2.zip",
   "changelog": "https://raw.githubusercontent.com/levirbl/acc-visual-control/main/CHANGELOG.md"
 }

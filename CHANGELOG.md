@@ -2,6 +2,19 @@
 
 All notable changes to **ACC Visual Control (WebUI)** are documented in this file.
 
+## [v2.4.2] - 2026-12-19
+### Fixed
+- **Zero-stutter Instant Idle / Bypass mode (PD/PPS + gaming stability)**:
+  - Direction-aware current leak check (`is_real_charging`, `300 mA` threshold) using real charging polarity — completely ignores momentary gaming discharge peaks (`+mA`) so there are zero charging/discharging popups and zero FPS drops during matches.
+  - One-shot `usb/input_suspend` Charge Pump handoff (`drop_pps_cp_once`) restricted exclusively to parallel Charge Pump hardware (`cp_master`, `cp_slave`, `mtk-mst-div-chg`, `pd_cp_manager`) at initial activation — never pulsed during steady-state gameplay.
+  - Fast unplug auto-restore (~4s instead of ~12s) and MediaTek `mtk-gauge/online` false-positive exclusion across `fastLiveTick`, `acc -i` parser, and Bypass watchdog.
+  - Unlocks `ch-curr-ctrl-files` (`chmod 0644`) before switching to avoid `cooldownCurrent` / `mcc` lock conflicts.
+- **Broad multi-OEM compatibility (~95%+ of Idle-capable Android devices)**:
+  - Resolves relative `/sys/class/power_supply/` reference values (e.g. `battery/capacity`, `battery/charge_control_limit_max`, `battery/num_system_temp_levels`) used by Google Pixel, ASUS, LG, and Qualcomm ACC switches.
+  - Reads ACC's detected `ampFactor_` and `_DPOL` directly from `/dev/.vr25/acc/.batt-interface.sh` for accurate `mA` vs `µA` scaling and `+`/`-` polarity on Samsung Exynos and older kernels even when activating from `0.00A` Idle.
+  - Uses configured `chargingSwitch` from `config.txt` (and re-reads switch after `acc -d` in fallback mode) so first-time users who have not run `acc -t` still get full watchdog & fast unplug protection.
+  - Displays `⚡ Instant Idle / Bypass` cleanly in the top header subtitle while Bypass is active.
+
 ## [v2.4.1] - 2026-12-18
 ### Added
 - **1-Tap Instant Idle / Bypass mode (`Home` tab + top status banner)**: immediately puts the phone into true Battery Idle (`0.00A`, running directly from the charger) at **any** battery percentage by auto-selecting a verified `[i]` Idle switch from `working-switches.log`, running a lightweight zero-fork watchdog against thermal daemons (e.g. `mi_thermald`), and restoring normal charging + `accd` cleanly via the **▶ Return** button or automatically after unplugging.

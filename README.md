@@ -105,7 +105,7 @@
 
 ## Installation
 
-1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.4.1.zip`).
+1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.4.2.zip`).
 2. Flash the ZIP in your root manager's **Modules** tab:
    - **KernelSU / KernelSU Next / APatch**: open the **WebUI** directly from the module card.
    - **Magisk**: flash normally in Magisk Modules, then open the WebUI using **KsuWebUI Standalone** or **MMRL**.
@@ -128,7 +128,7 @@ The verified flashable module ZIP will be generated in `dist/ACC-Visual-Control-
 
 O **ACC Visual Control (WebUI)** é um módulo visual leve, offline e multilíngue criado para facilitar o controle diário do **Advanced Charging Controller (ACC)** no Android com root (**KernelSU Next**, **KernelSU**, **Magisk** e **APatch**), sem modificar nenhum arquivo do sistema e sem afetar Play Integrity ou apps bancários.
 
-Na **v2.4.1**, além do seletor de taxa de atualização ao vivo (**`1s / 2s / 5s / 10s`** com leitura direta do kernel em ~25 ms) e do **banner visual offline** no card do KernelSU Next / MMRL, o módulo traz tudo da v2.4:
+Na **v2.4.2**, além do botão **⚡ Idle / Bypass Agora** (com suporte a Charge Pump PD/PPS, proteção sem quedas de FPS em jogos e alta compatibilidade entre marcas), taxa de atualização ao vivo (**`1s / 2s / 5s / 10s`**) e **banner visual offline** no card do KernelSU Next / MMRL, o módulo traz tudo da v2.4:
 - **Perfis personalizados persistentes** (incluindo modelo *Gamer Bypass 60%*)
 - **Gráfico SVG em tempo real** de Potência (W) e Temperatura (°C) + **Saúde da Bateria** (kernel, ciclos e `acc -H`)
 - **Seletor e testador visual de Charging Switch** (`working-switches.log` + `acc -t`)

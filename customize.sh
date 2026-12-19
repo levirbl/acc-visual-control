@@ -2,7 +2,7 @@
 SKIPUNZIP=0
 
 ui_print "========================================"
-ui_print "  ACC Visual Control (WebUI) v2.4.1"
+ui_print "  ACC Visual Control (WebUI) v2.4.2"
 ui_print "  PT / EN / ES / RU / ZH / ID"
 ui_print "========================================"
 

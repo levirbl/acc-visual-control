@@ -695,7 +695,7 @@
   <div class="container">
     <div class="header">
       <div class="header-left">
-        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.4.1</span></h1>
+        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.4.2</span></h1>
         <div class="sub" id="daemonLine">...</div>
       </div>
       <div class="header-actions">
@@ -2262,6 +2262,8 @@
             [ -n "$_cur" ] && [ "$_cur" -lt 10000 ] 2>/dev/null && _val="3600" || _val="3600000"
           elif [ -f "$_raw" ]; then
             _val=$(cat "$_raw" 2>/dev/null)
+          elif [ -f "/sys/class/power_supply/$_raw" ]; then
+            _val=$(cat "/sys/class/power_supply/$_raw" 2>/dev/null)
           else
             _val=$(printf "%s" "$_raw" | sed 's/::/ /g')
           fi
@@ -2271,6 +2273,14 @@
         done
       }
       reset_all_switches_on() {
+        if [ -r "${ACC_DIR}/ch-curr-ctrl-files" ]; then
+          while IFS= read -r _cf; do
+            _cp="\${_cf%%::*}"
+            [ -n "$_cp" ] || continue
+            case "$_cp" in /*) ;; *) _cp="/sys/class/power_supply/$_cp" ;; esac
+            [ -f "$_cp" ] && chmod 0644 "$_cp" 2>/dev/null || true
+          done < "${ACC_DIR}/ch-curr-ctrl-files"
+        fi
         [ -r "${SWITCHES_LOG}" ] || return 0
         while IFS= read -r _line; do
           _spec=$(printf "%s" "$_line" | sed 's/^\\[[id]\\] //; s/ {[a-zA-Z0-9_]*}$//; s/ --$//; s/ *$//')
@@ -2576,7 +2586,7 @@
 
       let anyOnline = false;
       Object.keys(info).forEach(k => {
-        if (k.endsWith('/online') && info[k].trim() === '1') anyOnline = true;
+        if (k.endsWith('/online') && !/(battery|bms|gauge|fg)/i.test(k) && info[k].trim() === '1') anyOnline = true;
       });
       liveOnline = anyOnline || liveStatus === 'Charging' || liveStatus === 'Full' || liveStatus === 'Idle';
 
@@ -2676,7 +2686,7 @@
         read -r vol < "$B/voltage_now" 2>/dev/null
         on=0
         for f in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online /sys/class/power_supply/wireless/online /sys/class/power_supply/*/online; do
-          case "$f" in */battery/online|*/bms/online) continue ;; esac
+          case "$f" in */battery/online|*/bms/online|*gauge*/online|*fg*/online) continue ;; esac
           [ -r "$f" ] || continue
           read -r v < "$f" 2>/dev/null
           [ "$v" = "1" ] && { on=1; break; }
@@ -3227,7 +3237,9 @@
       setActiveButtons(profKey);
       renderCustomProfiles(profKey);
 
-      document.getElementById('daemonLine').textContent = s.daemonOk
+      document.getElementById('daemonLine').textContent = bypassActive
+        ? t('bypassTitle')
+        : s.daemonOk
         ? t('daemonActiveLine', {
             ct: s.ct, mt: s.mt, rt: s.rt,
             off: s.sc >= 1 ? `${s.sc}%` : t('off')
@@ -3681,7 +3693,7 @@
     async function exportDiagnostics(mode) {
       const res = await ksuExec(`
         ${ACC_RESOLVE}
-        printf "=== ACC VISUAL CONTROL v2.4.1 DIAGNOSTICS ===\\n"
+        printf "=== ACC VISUAL CONTROL v2.4.2 DIAGNOSTICS ===\\n"
         date
         printf "\\n--- DAEMON ---\\n"
         "$ACC_BIN" -D 2>&1 || true
@@ -3969,7 +3981,7 @@
         showToast(t('toastBypassNeedPlug'));
         return;
       }
-      const ampThr = (savedState.ampFactor === 1000 || sysfsCal.ampDiv === 1000) ? 80 : 80000;
+      const fallbackAf = (savedState.ampFactor === 1000 || sysfsCal.ampDiv === 1000) ? 1000 : 1000000;
       const cmd = `
         for pf in "${TIMER_FILE}.pid" "${BYPASS_FILE}.pid"; do
           if [ -f "$pf" ]; then
@@ -3981,22 +3993,53 @@
         rm -f "${TIMER_FILE}" "${BYPASS_FILE}"
         ${ACC_RESOLVE}
         ${FLIP_SW_HELPER}
+        B=/sys/class/power_supply/battery
+        [ -d "$B" ] || for d in /sys/class/power_supply/*batt* /sys/class/power_supply/bms; do [ -d "$d" ] && { B="$d"; break; }; done
+        af="${fallbackAf}"
+        if [ -r "${ACC_DIR}/.batt-interface.sh" ]; then
+          af_acc=$(sed -n 's/^ampFactor_=//p' "${ACC_DIR}/.batt-interface.sh" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+          [ -n "$af_acc" ] && af="$af_acc"
+        fi
+        if [ "$af" = "1000" ]; then
+          amp_thr=300; detect_thr=50
+        else
+          amp_thr=300000; detect_thr=50000
+        fi
+        chg_sign=""
+        read -r cur_pre < "$B/current_now" 2>/dev/null || cur_pre=""
+        read -r st_pre < "$B/status" 2>/dev/null || st_pre=""
+        if [ "$st_pre" = "Charging" ] && [ -n "$cur_pre" ]; then
+          if [ "$cur_pre" -gt "$detect_thr" ] 2>/dev/null; then
+            chg_sign="1"
+          elif [ "$cur_pre" -lt "-$detect_thr" ] 2>/dev/null; then
+            chg_sign="-1"
+          fi
+        fi
+        if [ -z "$chg_sign" ] && [ -r "${ACC_DIR}/.batt-interface.sh" ]; then
+          dpol=$(sed -n 's/^_DPOL=//p' "${ACC_DIR}/.batt-interface.sh" 2>/dev/null | tail -n 1)
+          [ "$dpol" = "-" ] && chg_sign="1"
+          [ "$dpol" = "+" ] && chg_sign="-1"
+        fi
+        [ -z "$chg_sign" ] && chg_sign="-1"
         "$ACC_BIN" -D stop >/dev/null 2>&1 || true
         idle_sw=""
+        cur_sw=$(sed -n 's/^chargingSwitch=(\\(.*\\))/\\1/p' "${CONFIG_FILE}" 2>/dev/null | head -n 1 | sed 's/ --$//; s/^ *//; s/ *$//')
         if [ -r "${SWITCHES_LOG}" ]; then
-          cur_sw=$(sed -n 's/^chargingSwitch=(\\(.*\\))/\\1/p' "${CONFIG_FILE}" 2>/dev/null | head -n 1 | sed 's/ --$//; s/^ *//; s/ *$//')
           if [ -n "$cur_sw" ] && grep -Fq "[i] $cur_sw" "${SWITCHES_LOG}"; then
             idle_sw="$cur_sw"
           else
             idle_sw=$(grep -m1 '^\\[i\\] ' "${SWITCHES_LOG}" | sed 's/^\\[i\\] //; s/ {[a-zA-Z0-9_]*}$//; s/ *$//')
           fi
         fi
+        if [ -z "$idle_sw" ] && [ -n "$cur_sw" ]; then
+          idle_sw="$cur_sw"
+        fi
         reset_all_switches_on
         if [ -n "$idle_sw" ]; then
           flip_sw_spec off $idle_sw
           printf "%s\\n" "$idle_sw" > "${BYPASS_FILE}"
           setsid sh -c '
-            bf="$1"; sw="$2"; accd="$3"; thr="$4"
+            bf="$1"; sw="$2"; accd="$3"; thr="$4"; cs="$5"
             echo $$ > "$bf.pid"
             unplug_cnt=0
             B=/sys/class/power_supply/battery
@@ -4013,6 +4056,8 @@
                   [ -n "$_cur" ] && [ "$_cur" -lt 10000 ] 2>/dev/null && _val="3600" || _val="3600000"
                 elif [ -f "$_raw" ]; then
                   _val=$(cat "$_raw" 2>/dev/null)
+                elif [ -f "/sys/class/power_supply/$_raw" ]; then
+                  _val=$(cat "/sys/class/power_supply/$_raw" 2>/dev/null)
                 else
                   _val=$(printf "%s" "$_raw" | sed "s/::/ /g")
                 fi
@@ -4021,19 +4066,49 @@
                 [ "$_m" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
               done
             }
+            is_real_charging() {
+              read -r cur < "$B/current_now" 2>/dev/null || return 1
+              read -r st < "$B/status" 2>/dev/null || return 1
+              [ "$st" = "Charging" ] || return 1
+              [ -n "$cur" ] || return 1
+              if [ "$cs" = "-1" ]; then
+                chg_cur=$(( -cur )) 2>/dev/null || return 1
+              else
+                chg_cur=$(( cur )) 2>/dev/null || return 1
+              fi
+              [ "$chg_cur" -gt "$thr" ] 2>/dev/null
+            }
+            has_parallel_cp() {
+              [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ]
+            }
+            drop_pps_cp_once() {
+              has_parallel_cp || return 0
+              U=/sys/class/power_supply/usb/input_suspend
+              [ -f "$U" ] || return 0
+              chmod 0644 "$U" 2>/dev/null || true
+              printf "1\\n" > "$U" 2>/dev/null || true
+              sleep 2
+              printf "0\\n" > "$U" 2>/dev/null || true
+              apply_sw off $sw
+            }
+            # One-shot PPS Charge Pump exit ONLY on parallel-CP hardware at activation (never during gameplay!)
+            sleep 2
+            if [ -f "$bf" ] && is_real_charging; then
+              drop_pps_cp_once
+            fi
             while [ -f "$bf" ]; do
-              sleep 4
+              sleep 2
               [ -f "$bf" ] || break
               on=0
               for f in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online /sys/class/power_supply/wireless/online /sys/class/power_supply/*/online; do
-                case "$f" in */battery/online|*/bms/online) continue ;; esac
+                case "$f" in */battery/online|*/bms/online|*gauge*/online|*fg*/online) continue ;; esac
                 [ -r "$f" ] || continue
                 read -r v < "$f" 2>/dev/null
                 [ "$v" = "1" ] && { on=1; break; }
               done
               if [ "$on" = "0" ]; then
                 unplug_cnt=$((unplug_cnt + 1))
-                if [ "$unplug_cnt" -ge 3 ]; then
+                if [ "$unplug_cnt" -ge 2 ]; then
                   rm -f "$bf" "$bf.pid"
                   apply_sw on $sw
                   "$accd" >/dev/null 2>&1 || true
@@ -4041,45 +4116,95 @@
                 fi
               else
                 unplug_cnt=0
-                read -r cur < "$B/current_now" 2>/dev/null
-                read -r st < "$B/status" 2>/dev/null
-                cur_abs="\${cur#-}"
-                if [ "$st" = "Charging" ] && [ -n "$cur_abs" ] && [ "$cur_abs" -gt "$thr" ] 2>/dev/null; then
+                if is_real_charging; then
                   apply_sw off $sw
                 fi
               fi
             done
-          ' _ "${BYPASS_FILE}" "$idle_sw" "$ACCD_BIN" "${ampThr}" </dev/null >/dev/null 2>&1 &
+          ' _ "${BYPASS_FILE}" "$idle_sw" "$ACCD_BIN" "$amp_thr" "$chg_sign" </dev/null >/dev/null 2>&1 &
         else
           printf "fallback\\n" > "${BYPASS_FILE}"
           setsid sh -c '
-            bf="$1"; acc="$2"; accd="$3"
+            bf="$1"; acc="$2"; accd="$3"; cfg="$4"; thr="$5"; cs="$6"
             echo $$ > "$bf.pid"
             "$acc" -d >/dev/null 2>&1 || true
+            sw=$(sed -n "s/^chargingSwitch=(\\(.*\\))/\\1/p" "$cfg" 2>/dev/null | head -n 1 | sed "s/ --$//; s/^ *//; s/ *$//")
+            [ -n "$sw" ] && printf "%s\\n" "$sw" > "$bf"
             unplug_cnt=0
+            B=/sys/class/power_supply/battery
+            [ -d "$B" ] || for d in /sys/class/power_supply/*batt* /sys/class/power_supply/bms; do [ -d "$d" ] && { B="$d"; break; }; done
+            apply_sw() {
+              _m="$1"; shift
+              while [ $# -ge 3 ]; do
+                _f="$1"; _onv="$2"; _offv="$3"; shift 3
+                case "$_f" in /*) _p="$_f" ;; *) _p="/sys/class/power_supply/$_f" ;; esac
+                [ -f "$_p" ] || continue
+                [ "$_m" = "on" ] && _raw="$_onv" || _raw="$_offv"
+                if [ "$_m" = "off" ] && [ "$_raw" = "3600mV" ]; then
+                  _cur=$(cat "$_p" 2>/dev/null | tr -dc "0-9")
+                  [ -n "$_cur" ] && [ "$_cur" -lt 10000 ] 2>/dev/null && _val="3600" || _val="3600000"
+                elif [ -f "$_raw" ]; then
+                  _val=$(cat "$_raw" 2>/dev/null)
+                elif [ -f "/sys/class/power_supply/$_raw" ]; then
+                  _val=$(cat "/sys/class/power_supply/$_raw" 2>/dev/null)
+                else
+                  _val=$(printf "%s" "$_raw" | sed "s/::/ /g")
+                fi
+                chmod 0644 "$_p" 2>/dev/null || true
+                printf "%s\\n" "$_val" > "$_p" 2>/dev/null || true
+                [ "$_m" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
+              done
+            }
+            is_real_charging() {
+              read -r cur < "$B/current_now" 2>/dev/null || return 1
+              read -r st < "$B/status" 2>/dev/null || return 1
+              [ "$st" = "Charging" ] || return 1
+              [ -n "$cur" ] || return 1
+              if [ "$cs" = "-1" ]; then
+                chg_cur=$(( -cur )) 2>/dev/null || return 1
+              else
+                chg_cur=$(( cur )) 2>/dev/null || return 1
+              fi
+              [ "$chg_cur" -gt "$thr" ] 2>/dev/null
+            }
+            if [ -n "$sw" ] && [ -f "$bf" ] && is_real_charging; then
+              if [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ]; then
+                U=/sys/class/power_supply/usb/input_suspend
+                if [ -f "$U" ]; then
+                  chmod 0644 "$U" 2>/dev/null || true
+                  printf "1\\n" > "$U" 2>/dev/null || true
+                  sleep 2
+                  printf "0\\n" > "$U" 2>/dev/null || true
+                  apply_sw off $sw
+                fi
+              fi
+            fi
             while [ -f "$bf" ]; do
-              sleep 4
+              sleep 2
               [ -f "$bf" ] || break
               on=0
               for f in /sys/class/power_supply/usb/online /sys/class/power_supply/ac/online /sys/class/power_supply/wireless/online /sys/class/power_supply/*/online; do
-                case "$f" in */battery/online|*/bms/online) continue ;; esac
+                case "$f" in */battery/online|*/bms/online|*gauge*/online|*fg*/online) continue ;; esac
                 [ -r "$f" ] || continue
                 read -r v < "$f" 2>/dev/null
                 [ "$v" = "1" ] && { on=1; break; }
               done
               if [ "$on" = "0" ]; then
                 unplug_cnt=$((unplug_cnt + 1))
-                if [ "$unplug_cnt" -ge 3 ]; then
+                if [ "$unplug_cnt" -ge 2 ]; then
                   rm -f "$bf" "$bf.pid"
-                  "$acc" -e >/dev/null 2>&1 || true
+                  if [ -n "$sw" ]; then apply_sw on $sw; else "$acc" -e >/dev/null 2>&1 || true; fi
                   "$accd" >/dev/null 2>&1 || true
                   exit 0
                 fi
               else
                 unplug_cnt=0
+                if [ -n "$sw" ] && is_real_charging; then
+                  apply_sw off $sw
+                fi
               fi
             done
-          ' _ "${BYPASS_FILE}" "$ACC_BIN" "$ACCD_BIN" </dev/null >/dev/null 2>&1 &
+          ' _ "${BYPASS_FILE}" "$ACC_BIN" "$ACCD_BIN" "${CONFIG_FILE}" "$amp_thr" "$chg_sign" </dev/null >/dev/null 2>&1 &
         fi
         sleep 1
       `;
