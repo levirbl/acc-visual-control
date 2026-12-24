@@ -91,7 +91,7 @@
 - **Battery Health Card**: displays kernel `charge_full / charge_full_design` health %, `cycle_count`, and on-demand ACC estimate (`acc -H <mAh>`).
 - **Charging Switch Selector & Tester**: lists switches from `working-switches.log` with `[Idle]` / `[Discharge]` badges, lets you lock a switch (`--`) or use `Automatic`, and runs background `acc -t` testing with live progress tracking.
 - **Visual `idle_apps` Bypass Manager**: searchable third-party package picker (`pm list packages -3`) to pause charging in Battery Idle while games or heavy apps are in the foreground on power.
-- **Advanced ACC Toggles**: `allow_idle_above_pcap`, `prioritize_batt_idle_mode` (preserving `no` if untouched), `off_mid`, `reboot_resume` (with clear reboot danger warning), `reset_batt_stats_on_pause`, `reset_batt_stats_on_unplug`, `batt_status_workaround`, and `capacity_mask`.
+- **Advanced ACC Toggles**: `allow_idle_above_pcap`, `prioritize_batt_idle_mode` (preserving `no` if untouched), `off_mid`, `reboot_resume` (with clear reboot danger warning), `reset_batt_stats_on_pause`, `reset_batt_stats_on_unplug`, `batt_status_workaround`, `current_workaround` (restricts current control to `battery/*` nodes to prevent 1.5A AICR caps on MediaTek/Xiaomi), and `capacity_mask`.
 - **Daemon Controls, Live Status Viewer (`acc -i`), Log Viewer & Diagnostics Export**: start/restart/stop `accd`, structured `acc -i` telemetry viewer, `accd.log`/`acc.log` tail viewer, and 1-tap copy or save of a full diagnostics report (`Downloads/acc-diagnostico.txt`).
 
 ---
@@ -105,7 +105,7 @@
 
 ## Installation
 
-1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.4.2.zip`).
+1. Download the latest flashable ZIP from the [Releases](https://github.com/levirbl/acc-visual-control/releases/latest) page (`ACC-Visual-Control-WebUI-v2.5.zip`).
 2. Flash the ZIP in your root manager's **Modules** tab:
    - **KernelSU / KernelSU Next / APatch**: open the **WebUI** directly from the module card.
    - **Magisk**: flash normally in Magisk Modules, then open the WebUI using **KsuWebUI Standalone** or **MMRL**.
@@ -128,7 +128,7 @@ The verified flashable module ZIP will be generated in `dist/ACC-Visual-Control-
 
 O **ACC Visual Control (WebUI)** é um módulo visual leve, offline e multilíngue criado para facilitar o controle diário do **Advanced Charging Controller (ACC)** no Android com root (**KernelSU Next**, **KernelSU**, **Magisk** e **APatch**), sem modificar nenhum arquivo do sistema e sem afetar Play Integrity ou apps bancários.
 
-Na **v2.4.2**, além do botão **⚡ Idle / Bypass Agora** (com suporte a Charge Pump PD/PPS, proteção sem quedas de FPS em jogos e alta compatibilidade entre marcas), taxa de atualização ao vivo (**`1s / 2s / 5s / 10s`**) e **banner visual offline** no card do KernelSU Next / MMRL, o módulo traz tudo da v2.4:
+Na **v2.5**, além do botão **⚡ Idle / Bypass Agora** (com saída limpa via FCC em Charge Pumps PD/PPS sem queda de USB, proteção contra captura de cooldown em `constant_charge_current`, novo controle visual de **`current_workaround`**, destravamento seguro de permissões/AICR MediaTek e diagnóstico expandido com votables), taxa de atualização ao vivo (**`1s / 2s / 5s / 10s`**) e **banner visual offline** no card do KernelSU Next / MMRL, o módulo traz tudo da v2.4:
 - **Perfis personalizados persistentes** (incluindo modelo *Gamer Bypass 60%*)
 - **Gráfico SVG em tempo real** de Potência (W) e Temperatura (°C) + **Saúde da Bateria** (kernel, ciclos e `acc -H`)
 - **Seletor e testador visual de Charging Switch** (`working-switches.log` + `acc -t`)

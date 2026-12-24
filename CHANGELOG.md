@@ -2,6 +2,16 @@
 
 All notable changes to **ACC Visual Control (WebUI)** are documented in this file.
 
+## [v2.5] - 2026-12-24
+### Added
+- **`current_workaround` toggle in Advanced tab (all 6 languages)**: lets users enable ACC's `current_workaround=true` (`battery/*`-only current control) in 1 tap. When turning it on, the WebUI safely trims `ch-curr-ctrl-files` to `battery/*` and clears stale MediaTek `charger_gl/input_current` AICR caps before `accd --init`, preventing slow 1.5A charging locks and avoiding unsafe charger nodes on MediaTek/Xiaomi/multi-charger devices.
+- **Expanded Diagnostics (`acc-diagnostico.txt`)**: now includes `ch-curr-ctrl-files`, `/sys/kernel/debug/pmic-votable/CHARGER_FCC` & `CHARGER_ICL` voter statuses (immediately surfacing kernel overrides like `FG_I2C_VOTER`), `charger_gl/input_current`, `cp_master/cp_vbus` & `cp_ibus`, `bms/i2c_error_count`, and live permissions/values of key charger control nodes.
+
+### Fixed
+- **Zero-disconnect PD/PPS Charge Pump exit for Instant Idle / Bypass**: on parallel Charge Pump devices (`cp_master`, `cp_slave`, `mtk-mst-div-chg`, `pd_cp_manager`, `pd_cp_manager_gl`), Instant Idle / Bypass now lowers `battery/constant_charge_current` (`SIC_VOTER`) to `500000` µA first and waits up to 4 s for a clean `PDM_SM_HOLD` exit (`cp_ibus < 50 mA`, `cp_vbus < 6000 mV`) before ever falling back to `usb/input_suspend`, eliminating USB reconnect flashes.
+- **Instant Idle / Bypass cooldown restore bug (`ccc_orig`)**: reads the true boot default of `battery/constant_charge_current` from `ch-curr-ctrl-files` before falling back to the live sysfs value, preventing Bypass activation during `cooldownCurrent` from saving a low temporary limit (e.g. `1000 mA`) as the restore value.
+- **Safe switch, permission (`0644`), and stale MediaTek AICR recovery (`unlock_stale_limits`)**: `reset_all_switches_on()`, `disableBypassMode()`, and switch handoffs now cleanly unlock `0444` charger nodes, clear stale `input_suspend=1`, `current_cmd=0 1`, and `en_power_path=0`, skip redundant `flip_sw_spec on` writes, and restore stuck positive MediaTek `mtk-master-charger/input_current_limit` / `constant_charge_current_max` caps back to stock unlimited (`-1`) when no `maxChargingCurrent` limit is configured.
+
 ## [v2.4.2] - 2026-12-19
 ### Fixed
 - **Zero-stutter Instant Idle / Bypass mode (PD/PPS + gaming stability)**:

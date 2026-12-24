@@ -695,7 +695,7 @@
   <div class="container">
     <div class="header">
       <div class="header-left">
-        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.4.2</span></h1>
+        <h1><span data-i18n="appTitle">ACC Controle Visual</span> <span style="font-size:0.72rem;color:var(--cyan);font-weight:600;">v2.5</span></h1>
         <div class="sub" id="daemonLine">...</div>
       </div>
       <div class="header-actions">
@@ -1186,6 +1186,14 @@
 
           <div class="toggle-row">
             <div>
+              <span class="t-title" data-i18n="swCurrWorkaroundT">Workaround de controle de corrente</span>
+              <span class="t-sub" data-i18n="swCurrWorkaroundS">current_workaround · usa só nós battery/* (evita trava de 1,5A / MediaTek e Xiaomi)</span>
+            </div>
+            <label class="switch"><input type="checkbox" id="swCurrWorkaround" onchange="markAdvDirty()"><span class="slider-sw"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
               <span class="t-title" data-i18n="swCapMaskT">Mascarar % da bateria (capacity_mask)</span>
               <span class="t-sub" data-i18n="swCapMaskS">Faz o Android exibir o limite (ex.: 80%) como se fosse 100%</span>
             </div>
@@ -1355,6 +1363,8 @@
         swResetUnplugS: 'reset_batt_stats_on_unplug · limpa gráfico ao tirar do cabo',
         swWorkaroundT: 'Workaround de status da bateria',
         swWorkaroundS: 'batt_status_workaround · melhora detecção de carga',
+        swCurrWorkaroundT: 'Workaround de controle de corrente',
+        swCurrWorkaroundS: 'current_workaround · usa só nós battery/* (evita trava de 1,5A e nós instáveis em MediaTek/Xiaomi)',
         swCapMaskT: 'Mascarar % da bateria (capacity_mask)',
         swCapMaskS: 'Faz o Android exibir o limite (ex.: 80%) como se fosse 100%',
         saveAdvBtn: 'Salvar Opções Avançadas',
@@ -1518,6 +1528,8 @@
         swResetUnplugS: 'reset_batt_stats_on_unplug · clear graph when unplugged',
         swWorkaroundT: 'Battery status workaround',
         swWorkaroundS: 'batt_status_workaround · improves charging state detection',
+        swCurrWorkaroundT: 'Charging current workaround',
+        swCurrWorkaroundS: 'current_workaround · restricts current control to battery/* nodes (prevents 1.5A AICR caps on MediaTek/Xiaomi)',
         swCapMaskT: 'Mask battery % (capacity_mask)',
         swCapMaskS: 'Makes Android display the limit (e.g. 80%) as 100%',
         saveAdvBtn: 'Save Advanced Options',
@@ -1681,6 +1693,8 @@
         swResetUnplugS: 'reset_batt_stats_on_unplug · limpia gráfico al quitar cable',
         swWorkaroundT: 'Workaround de estado de batería',
         swWorkaroundS: 'batt_status_workaround · mejora detección de carga',
+        swCurrWorkaroundT: 'Workaround de control de corriente',
+        swCurrWorkaroundS: 'current_workaround · usa solo nodos battery/* (evita límites de 1.5A en MediaTek/Xiaomi)',
         swCapMaskT: 'Enmascarar % de batería (capacity_mask)',
         swCapMaskS: 'Hace que Android muestre el límite (ej. 80%) como 100%',
         saveAdvBtn: 'Guardar Opciones Avanzadas',
@@ -1844,6 +1858,8 @@
         swResetUnplugS: 'reset_batt_stats_on_unplug · очистка при снятии с кабеля',
         swWorkaroundT: 'Обход статуса батареи',
         swWorkaroundS: 'batt_status_workaround · улучшает определение статуса',
+        swCurrWorkaroundT: 'Обход управления током зарядки',
+        swCurrWorkaroundS: 'current_workaround · использует только узлы battery/* (устраняет лимит 1.5А на MediaTek/Xiaomi)',
         swCapMaskT: 'Маскировать % батареи (capacity_mask)',
         swCapMaskS: 'Android показывает лимит (напр. 80%) как 100%',
         saveAdvBtn: 'Сохранить Расширенные',
@@ -2007,6 +2023,8 @@
         swResetUnplugS: 'reset_batt_stats_on_unplug · 拔掉电源时重置统计',
         swWorkaroundT: '电池状态兼容模式',
         swWorkaroundS: 'batt_status_workaround · 提升部分机型充电状态检测',
+        swCurrWorkaroundT: '充电电流控制兼容模式',
+        swCurrWorkaroundS: 'current_workaround · 仅使用 battery/* 节点（避免联发科/小米 1.5A 限流卡死）',
         swCapMaskT: '电量百分比伪装 (capacity_mask)',
         swCapMaskS: '让系统把停充上限（如 80%）显示为 100%',
         saveAdvBtn: '保存高级选项',
@@ -2170,6 +2188,8 @@
         swResetUnplugS: 'reset_batt_stats_on_unplug · bersihkan grafik saat kabel dicabut',
         swWorkaroundT: 'Workaround status baterai',
         swWorkaroundS: 'batt_status_workaround · perbaiki deteksi status cas',
+        swCurrWorkaroundT: 'Workaround kontrol arus cas',
+        swCurrWorkaroundS: 'current_workaround · hanya pakai node battery/* (cegah batas 1.5A di MediaTek/Xiaomi)',
         swCapMaskT: 'Samarkan % baterai (capacity_mask)',
         swCapMaskS: 'Android menampilkan batas (mis. 80%) sebagai 100%',
         saveAdvBtn: 'Simpan Opsi Lanjutan',
@@ -2268,11 +2288,32 @@
             _val=$(printf "%s" "$_raw" | sed 's/::/ /g')
           fi
           chmod 0644 "$_p" 2>/dev/null || true
+          if [ "$_mode" = "on" ]; then
+            _curval=$(cat "$_p" 2>/dev/null | tr '\\n' ' ' | sed 's/^ *//; s/ *$//')
+            [ "$_curval" = "$_val" ] && continue
+          fi
           printf "%s\\n" "$_val" > "$_p" 2>/dev/null || true
           [ "$_mode" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
         done
       }
-      reset_all_switches_on() {
+      unlock_stale_limits() {
+        if [ -f "${BYPASS_FILE}.ccc" ]; then
+          _ccc_orig=$(cat "${BYPASS_FILE}.ccc" 2>/dev/null | tr -dc '0-9')
+          rm -f "${BYPASS_FILE}.ccc"
+          if [ -n "$_ccc_orig" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then
+            chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+            printf "%s\\n" "$_ccc_orig" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+          fi
+        fi
+        for _up in \
+          /sys/class/power_supply/battery/constant_charge_current \
+          /sys/class/power_supply/mtk-master-charger/input_current_limit \
+          /sys/class/power_supply/mtk-master-charger/constant_charge_current_max \
+          /sys/class/power_supply/primary_chg/input_current_limit \
+          /sys/class/power_supply/primary_chg/constant_charge_current \
+          /proc/mtk_battery_cmd/current_cmd; do
+          [ -f "$_up" ] && chmod 0644 "$_up" 2>/dev/null || true
+        done
         if [ -r "${ACC_DIR}/ch-curr-ctrl-files" ]; then
           while IFS= read -r _cf; do
             _cp="\${_cf%%::*}"
@@ -2281,6 +2322,33 @@
             [ -f "$_cp" ] && chmod 0644 "$_cp" 2>/dev/null || true
           done < "${ACC_DIR}/ch-curr-ctrl-files"
         fi
+        for _sb in /sys/class/power_supply/battery/input_suspend /sys/class/power_supply/usb/input_suspend; do
+          if [ -r "$_sb" ] && [ "$(cat "$_sb" 2>/dev/null | tr -dc '0-9')" = "1" ]; then
+            chmod 0644 "$_sb" 2>/dev/null || true
+            printf "0\\n" > "$_sb" 2>/dev/null || true
+          fi
+        done
+        if [ -r /proc/mtk_battery_cmd/current_cmd ] && [ "$(cat /proc/mtk_battery_cmd/current_cmd 2>/dev/null | tr '\\n' ' ' | sed 's/^ *//; s/ *$//')" = "0 1" ]; then
+          chmod 0644 /proc/mtk_battery_cmd/current_cmd 2>/dev/null || true
+          printf "0 0\\n" > /proc/mtk_battery_cmd/current_cmd 2>/dev/null || true
+        fi
+        if [ -r /sys/devices/platform/charger_gl/input_current ] && ! grep -Eq '^maxChargingCurrent=\([0-9]' "${CONFIG_FILE}" 2>/dev/null; then
+          _gl=$(cat /sys/devices/platform/charger_gl/input_current 2>/dev/null | tr -dc '0-9-')
+          if [ -n "$_gl" ] && [ "$_gl" -gt 0 ] 2>/dev/null; then
+            [ -f /sys/class/power_supply/mtk-master-charger/input_current_limit ] && printf "%s\\n" "-1" > /sys/class/power_supply/mtk-master-charger/input_current_limit 2>/dev/null || true
+            [ -f /sys/class/power_supply/mtk-master-charger/constant_charge_current_max ] && printf "%s\\n" "-1" > /sys/class/power_supply/mtk-master-charger/constant_charge_current_max 2>/dev/null || true
+          fi
+        fi
+      }
+      reset_all_switches_on() {
+        unlock_stale_limits
+        if [ -f /proc/mtk_battery_cmd/en_power_path ]; then
+          _epp=$(cat /proc/mtk_battery_cmd/en_power_path 2>/dev/null | tr -dc '0-9')
+          if [ "$_epp" = "0" ]; then
+            chmod 0644 /proc/mtk_battery_cmd/en_power_path 2>/dev/null || true
+            printf "1\\n" > /proc/mtk_battery_cmd/en_power_path 2>/dev/null || true
+          fi
+        fi
         [ -r "${SWITCHES_LOG}" ] || return 0
         while IFS= read -r _line; do
           _spec=$(printf "%s" "$_line" | sed 's/^\\[[id]\\] //; s/ {[a-zA-Z0-9_]*}$//; s/ --$//; s/ *$//')
@@ -2288,7 +2356,7 @@
         done < "${SWITCHES_LOG}"
       }
     `;
-    const CLEAR_BYPASS_CMD = `if [ -f "${BYPASS_FILE}.pid" ]; then _bp=$(cat "${BYPASS_FILE}.pid" 2>/dev/null | tr -dc '0-9'); [ -n "$_bp" ] && kill -- -"$_bp" "$_bp" 2>/dev/null || true; fi; rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" "${BYPASS_FILE}.orig";`;
+    const CLEAR_BYPASS_CMD = `if [ -f "${BYPASS_FILE}.pid" ]; then _bp=$(cat "${BYPASS_FILE}.pid" 2>/dev/null | tr -dc '0-9'); [ -n "$_bp" ] && kill -- -"$_bp" "$_bp" 2>/dev/null || true; fi; if [ -f "${BYPASS_FILE}.ccc" ]; then _co=$(cat "${BYPASS_FILE}.ccc" 2>/dev/null | tr -dc '0-9'); if [ -n "$_co" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true; printf "%s\\n" "$_co" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true; fi; fi; rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" "${BYPASS_FILE}.orig" "${BYPASS_FILE}.ccc";`;
 
     let cbSeq = 0;
     let busy = false;
@@ -2357,7 +2425,7 @@
       trip: false,
       allowIdle: true, prioIdle: true, offMid: true,
       rebootResume: false, resetPause: false, resetUnplug: false,
-      battWorkaround: true, capMask: false
+      battWorkaround: true, currWorkaround: false, capMask: false
     };
 
     let schedState = { enabled: false, start: '23:00', end: '06:30', mcc: '1000' };
@@ -3693,7 +3761,7 @@
     async function exportDiagnostics(mode) {
       const res = await ksuExec(`
         ${ACC_RESOLVE}
-        printf "=== ACC VISUAL CONTROL v2.4.2 DIAGNOSTICS ===\\n"
+        printf "=== ACC VISUAL CONTROL v2.5 DIAGNOSTICS ===\\n"
         date
         printf "\\n--- DAEMON ---\\n"
         "$ACC_BIN" -D 2>&1 || true
@@ -3704,6 +3772,24 @@
         printf "\\n--- BATTERY HEALTH ---\\n"
         for f in cycle_count charge_full charge_full_design charge_counter; do
           [ -r /sys/class/power_supply/battery/$f ] && printf "%s=%s\\n" "$f" "$(cat /sys/class/power_supply/battery/$f)"
+        done
+        printf "\\n--- CH-CURR-CTRL-FILES ---\\n"
+        [ -r "${ACC_DIR}/ch-curr-ctrl-files" ] && cat "${ACC_DIR}/ch-curr-ctrl-files" || echo "(none)"
+        printf "\\n--- CHARGER VOTABLES & LIMITS ---\\n"
+        for _v in CHARGER_FCC CHARGER_ICL; do
+          [ -r "/sys/kernel/debug/pmic-votable/$_v/status" ] && cat "/sys/kernel/debug/pmic-votable/$_v/status" 2>/dev/null
+        done
+        for _n in \
+          /sys/devices/platform/charger_gl/input_current \
+          /sys/class/power_supply/battery/constant_charge_current \
+          /sys/class/power_supply/mtk-master-charger/input_current_limit \
+          /sys/class/power_supply/mtk-master-charger/constant_charge_current_max \
+          /sys/class/power_supply/cp_master/cp_vbus \
+          /sys/class/power_supply/cp_master/cp_ibus \
+          /sys/class/power_supply/bms/i2c_error_count \
+          /proc/mtk_battery_cmd/current_cmd \
+          /proc/mtk_battery_cmd/en_power_path; do
+          [ -e "$_n" ] && printf "[%s] %s=%s\\n" "$(stat -c %a "$_n" 2>/dev/null || echo ?)" "$_n" "$(cat "$_n" 2>/dev/null | tr '\\n' ' ')"
         done
         printf "\\n--- WORKING SWITCHES ---\\n"
         [ -f "${SWITCHES_LOG}" ] && cat "${SWITCHES_LOG}" || echo "(none)"
@@ -3864,12 +3950,14 @@
       const ampFactorVal = parseInt(cfg.amp_factor, 10) || 0;
       const voltFactorVal = parseInt(cfg.volt_factor, 10) || 0;
       const battWorkaroundVal = cfg.batt_status_workaround !== 'false';
+      const currWorkaroundVal = cfg.current_workaround === 'true';
 
       savedState = {
         pc, rc, sc, mcc, mcv, cc, cdc, cch, cp, ct, mt, rt, st,
         trip: isTrip, tripCap, daemonOk, mccRead,
         chargingSwitch: swClean, idleApps: idleAppsClean,
-        ampFactor: ampFactorVal, voltFactor: voltFactorVal, battWorkaround: battWorkaroundVal
+        ampFactor: ampFactorVal, voltFactor: voltFactorVal,
+        battWorkaround: battWorkaroundVal, currWorkaround: currWorkaroundVal
       };
 
       updateLiveTelemetryFromInfo(infoTxt);
@@ -3909,6 +3997,7 @@
         state.resetPause = cfg.reset_batt_stats_on_pause === 'true';
         state.resetUnplug = cfg.reset_batt_stats_on_unplug === 'true';
         state.battWorkaround = cfg.batt_status_workaround === 'true';
+        state.currWorkaround = currWorkaroundVal;
         state.capMask = cfg.capacity_mask === 'true';
 
         document.getElementById('swAllowIdle').checked = state.allowIdle;
@@ -3918,6 +4007,7 @@
         document.getElementById('swResetPause').checked = state.resetPause;
         document.getElementById('swResetUnplug').checked = state.resetUnplug;
         document.getElementById('swBattWorkaround').checked = state.battWorkaround;
+        document.getElementById('swCurrWorkaround').checked = state.currWorkaround;
         document.getElementById('swCapMask').checked = state.capMask;
       }
 
@@ -4035,6 +4125,28 @@
           idle_sw="$cur_sw"
         fi
         reset_all_switches_on
+        has_cp=0
+        if [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ] || [ -d /sys/devices/platform/pd_cp_manager_gl ]; then
+          has_cp=1
+        fi
+        if [ "$has_cp" = "1" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then
+          case " $idle_sw " in
+            *constant_charge_current*) ;;
+            *)
+              ccc_orig=""
+              if [ -r "${ACC_DIR}/ch-curr-ctrl-files" ]; then
+                ccc_orig=$(grep -m1 "^battery/constant_charge_current::" "${ACC_DIR}/ch-curr-ctrl-files" 2>/dev/null | sed 's/.*:://' | tr -dc '0-9')
+              fi
+              [ -n "$ccc_orig" ] || ccc_orig=$(cat /sys/class/power_supply/battery/constant_charge_current 2>/dev/null | tr -dc '0-9')
+              if [ -n "$ccc_orig" ] && [ "$ccc_orig" -ge 1000000 ] 2>/dev/null; then
+                printf "%s\\n" "$ccc_orig" > "${BYPASS_FILE}.ccc"
+                chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                printf "500000\\n" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                chmod 0444 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+              fi
+            ;;
+          esac
+        fi
         if [ -n "$idle_sw" ]; then
           flip_sw_spec off $idle_sw
           printf "%s\\n" "$idle_sw" > "${BYPASS_FILE}"
@@ -4062,9 +4174,30 @@
                   _val=$(printf "%s" "$_raw" | sed "s/::/ /g")
                 fi
                 chmod 0644 "$_p" 2>/dev/null || true
+                if [ "$_m" = "on" ]; then
+                  _cv=$(cat "$_p" 2>/dev/null | tr "\\n" " " | sed "s/^ *//; s/ *$//")
+                  [ "$_cv" = "$_val" ] && continue
+                fi
                 printf "%s\\n" "$_val" > "$_p" 2>/dev/null || true
                 [ "$_m" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
               done
+            }
+            restore_ccc() {
+              if [ -f "$bf.ccc" ]; then
+                _orig=$(cat "$bf.ccc" 2>/dev/null | tr -dc "0-9")
+                rm -f "$bf.ccc"
+                if [ -n "$_orig" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then
+                  chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                  printf "%s\\n" "$_orig" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                fi
+              fi
+              if [ -f /proc/mtk_battery_cmd/en_power_path ]; then
+                _epp=$(cat /proc/mtk_battery_cmd/en_power_path 2>/dev/null | tr -dc "0-9")
+                if [ "$_epp" = "0" ]; then
+                  chmod 0644 /proc/mtk_battery_cmd/en_power_path 2>/dev/null || true
+                  printf "1\\n" > /proc/mtk_battery_cmd/en_power_path 2>/dev/null || true
+                fi
+              fi
             }
             is_real_charging() {
               read -r cur < "$B/current_now" 2>/dev/null || return 1
@@ -4079,21 +4212,64 @@
               [ "$chg_cur" -gt "$thr" ] 2>/dev/null
             }
             has_parallel_cp() {
-              [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ]
+              [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ] || [ -d /sys/devices/platform/pd_cp_manager_gl ]
+            }
+            cp_still_pumping() {
+              if [ -r /sys/class/power_supply/cp_master/cp_ibus ]; then
+                _cpi=$(cat /sys/class/power_supply/cp_master/cp_ibus 2>/dev/null | tr -dc "0-9")
+                [ -n "$_cpi" ] && [ "$_cpi" -ge 50 ] 2>/dev/null && return 0
+                return 1
+              fi
+              return 0
             }
             drop_pps_cp_once() {
               has_parallel_cp || return 0
+              # Wait up to 4s for clean FCC-based PDM_SM_HOLD exit first (zero USB disconnect!)
+              if [ -r /sys/class/power_supply/cp_master/cp_ibus ]; then
+                _w=0
+                while [ "$_w" -lt 4 ]; do
+                  _cpi=$(cat /sys/class/power_supply/cp_master/cp_ibus 2>/dev/null | tr -dc "0-9")
+                  _cpv=$(cat /sys/class/power_supply/cp_master/cp_vbus 2>/dev/null | tr -dc "0-9")
+                  if [ -n "$_cpi" ] && [ "$_cpi" -lt 50 ] 2>/dev/null; then
+                    if [ -z "$_cpv" ] || [ "$_cpv" -lt 6000 ] 2>/dev/null; then
+                      apply_sw off $sw
+                      return 0
+                    fi
+                  fi
+                  sleep 1
+                  _w=$((_w + 1))
+                done
+              else
+                sleep 2
+              fi
+              [ -f "$bf" ] || return 0
+              is_real_charging || return 0
+              cp_still_pumping || { apply_sw off $sw; return 0; }
+              # Fallback for non-FCC-gated parallel CP: hold input_suspend until CP fully exits to 5V
               U=/sys/class/power_supply/usb/input_suspend
               [ -f "$U" ] || return 0
               chmod 0644 "$U" 2>/dev/null || true
               printf "1\\n" > "$U" 2>/dev/null || true
-              sleep 2
+              if [ -r /sys/class/power_supply/cp_master/cp_ibus ]; then
+                _k=0
+                while [ "$_k" -lt 6 ]; do
+                  sleep 1
+                  _cpi=$(cat /sys/class/power_supply/cp_master/cp_ibus 2>/dev/null | tr -dc "0-9")
+                  _cpv=$(cat /sys/class/power_supply/cp_master/cp_vbus 2>/dev/null | tr -dc "0-9")
+                  if [ -n "$_cpi" ] && [ "$_cpi" -lt 50 ] 2>/dev/null && { [ -z "$_cpv" ] || [ "$_cpv" -lt 6000 ] 2>/dev/null; }; then
+                    break
+                  fi
+                  _k=$((_k + 1))
+                done
+              else
+                sleep 3
+              fi
               printf "0\\n" > "$U" 2>/dev/null || true
+              sleep 1
               apply_sw off $sw
             }
-            # One-shot PPS Charge Pump exit ONLY on parallel-CP hardware at activation (never during gameplay!)
-            sleep 2
-            if [ -f "$bf" ] && is_real_charging; then
+            # One-shot PPS Charge Pump exit ONLY at activation (never during gameplay!)
+            if [ -f "$bf" ]; then
               drop_pps_cp_once
             fi
             while [ -f "$bf" ]; do
@@ -4111,12 +4287,18 @@
                 if [ "$unplug_cnt" -ge 2 ]; then
                   rm -f "$bf" "$bf.pid"
                   apply_sw on $sw
+                  restore_ccc
                   "$accd" >/dev/null 2>&1 || true
                   exit 0
                 fi
               else
                 unplug_cnt=0
                 if is_real_charging; then
+                  if [ -f "$bf.ccc" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then
+                    chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                    printf "500000\\n" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                    chmod 0444 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                  fi
                   apply_sw off $sw
                 fi
               fi
@@ -4151,9 +4333,23 @@
                   _val=$(printf "%s" "$_raw" | sed "s/::/ /g")
                 fi
                 chmod 0644 "$_p" 2>/dev/null || true
+                if [ "$_m" = "on" ]; then
+                  _cv=$(cat "$_p" 2>/dev/null | tr "\\n" " " | sed "s/^ *//; s/ *$//")
+                  [ "$_cv" = "$_val" ] && continue
+                fi
                 printf "%s\\n" "$_val" > "$_p" 2>/dev/null || true
                 [ "$_m" = "off" ] && chmod 0444 "$_p" 2>/dev/null || true
               done
+            }
+            restore_ccc() {
+              if [ -f "$bf.ccc" ]; then
+                _orig=$(cat "$bf.ccc" 2>/dev/null | tr -dc "0-9")
+                rm -f "$bf.ccc"
+                if [ -n "$_orig" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then
+                  chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                  printf "%s\\n" "$_orig" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+                fi
+              fi
             }
             is_real_charging() {
               read -r cur < "$B/current_now" 2>/dev/null || return 1
@@ -4168,13 +4364,27 @@
               [ "$chg_cur" -gt "$thr" ] 2>/dev/null
             }
             if [ -n "$sw" ] && [ -f "$bf" ] && is_real_charging; then
-              if [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ]; then
+              if [ -d /sys/class/power_supply/cp_master ] || [ -d /sys/class/power_supply/cp_slave ] || [ -d /sys/class/power_supply/mtk-mst-div-chg ] || [ -d /sys/devices/platform/pd_cp_manager ] || [ -d /sys/devices/platform/pd_cp_manager_gl ]; then
                 U=/sys/class/power_supply/usb/input_suspend
                 if [ -f "$U" ]; then
                   chmod 0644 "$U" 2>/dev/null || true
                   printf "1\\n" > "$U" 2>/dev/null || true
-                  sleep 2
+                  if [ -r /sys/class/power_supply/cp_master/cp_ibus ]; then
+                    _k=0
+                    while [ "$_k" -lt 6 ]; do
+                      sleep 1
+                      _cpi=$(cat /sys/class/power_supply/cp_master/cp_ibus 2>/dev/null | tr -dc "0-9")
+                      _cpv=$(cat /sys/class/power_supply/cp_master/cp_vbus 2>/dev/null | tr -dc "0-9")
+                      if [ -n "$_cpi" ] && [ "$_cpi" -lt 50 ] 2>/dev/null && { [ -z "$_cpv" ] || [ "$_cpv" -lt 6000 ] 2>/dev/null; }; then
+                        break
+                      fi
+                      _k=$((_k + 1))
+                    done
+                  else
+                    sleep 3
+                  fi
                   printf "0\\n" > "$U" 2>/dev/null || true
+                  sleep 1
                   apply_sw off $sw
                 fi
               fi
@@ -4194,6 +4404,7 @@
                 if [ "$unplug_cnt" -ge 2 ]; then
                   rm -f "$bf" "$bf.pid"
                   if [ -n "$sw" ]; then apply_sw on $sw; else "$acc" -e >/dev/null 2>&1 || true; fi
+                  restore_ccc
                   "$accd" >/dev/null 2>&1 || true
                   exit 0
                 fi
@@ -4218,7 +4429,8 @@
           [ -n "$bpid" ] && kill -- -"$bpid" "$bpid" 2>/dev/null || true
         fi
         sw_used=$(cat "${BYPASS_FILE}" 2>/dev/null | head -n 1)
-        rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" "${BYPASS_FILE}.orig"
+        ccc_orig=$(cat "${BYPASS_FILE}.ccc" 2>/dev/null | tr -dc '0-9')
+        rm -f "${BYPASS_FILE}" "${BYPASS_FILE}.pid" "${BYPASS_FILE}.orig" "${BYPASS_FILE}.ccc"
         ${ACC_RESOLVE}
         ${FLIP_SW_HELPER}
         if [ -n "$sw_used" ] && [ "$sw_used" != "fallback" ]; then
@@ -4226,6 +4438,18 @@
         else
           reset_all_switches_on
           "$ACC_BIN" -e >/dev/null 2>&1 || true
+        fi
+        if [ -n "$ccc_orig" ] && [ -f /sys/class/power_supply/battery/constant_charge_current ]; then
+          chmod 0644 /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+          printf "%s\\n" "$ccc_orig" > /sys/class/power_supply/battery/constant_charge_current 2>/dev/null || true
+        fi
+        unlock_stale_limits
+        if [ -f /proc/mtk_battery_cmd/en_power_path ]; then
+          _epp=$(cat /proc/mtk_battery_cmd/en_power_path 2>/dev/null | tr -dc '0-9')
+          if [ "$_epp" = "0" ]; then
+            chmod 0644 /proc/mtk_battery_cmd/en_power_path 2>/dev/null || true
+            printf "1\\n" > /proc/mtk_battery_cmd/en_power_path 2>/dev/null || true
+          fi
         fi
         "$ACCD_BIN" >/dev/null 2>&1 || true
       `;
@@ -4368,7 +4592,9 @@
     function applyAdvanced() {
       const b = id => document.getElementById(id).checked ? 'true' : 'false';
       const pbimVal = (!prioIdleTouched && prioIdleRaw === 'no') ? 'no' : b('swPrioIdle');
-      const cmd = [
+      const cwChecked = document.getElementById('swCurrWorkaround').checked;
+      const cwChanged = cwChecked !== Boolean(savedState.currWorkaround);
+      const args = [
         `allow_idle_above_pcap=${b('swAllowIdle')}`,
         `prioritize_batt_idle_mode=${pbimVal}`,
         `off_mid=${b('swOffMid')}`,
@@ -4377,8 +4603,15 @@
         `reset_batt_stats_on_unplug=${b('swResetUnplug')}`,
         `batt_status_workaround=${b('swBattWorkaround')}`,
         `capacity_mask=${b('swCapMask')}`
-      ].join(' ');
-      runAccCommand(`${ACC_RESOLVE} "$ACC_BIN" -s ${cmd}`, t('toastAdvSaved'), 'adv');
+      ];
+      let preCmd = '';
+      if (cwChanged) {
+        args.push(`current_workaround=${cwChecked ? 'true' : 'false'}`);
+        if (cwChecked) {
+          preCmd = `if [ -r "${ACC_DIR}/ch-curr-ctrl-files" ]; then grep -i batt "${ACC_DIR}/ch-curr-ctrl-files" > "${ACC_DIR}/.cw_tmp" 2>/dev/null && [ -s "${ACC_DIR}/.cw_tmp" ] && mv -f "${ACC_DIR}/.cw_tmp" "${ACC_DIR}/ch-curr-ctrl-files" || rm -f "${ACC_DIR}/.cw_tmp"; fi; ${FLIP_SW_HELPER} unlock_stale_limits; `;
+        }
+      }
+      runAccCommand(`${preCmd}${ACC_RESOLVE} "$ACC_BIN" -s ${args.join(' ')}`, t('toastAdvSaved'), 'adv');
     }
 
     applyStaticTranslations();
